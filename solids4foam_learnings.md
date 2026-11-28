@@ -58,8 +58,12 @@ The verification paper (paper-fsi-verification) keeps the matching register, `so
 | 30 | Correction vectors from `patch().delta()` are zero on OpenFOAM.com | boundary conditions | non-orthogonal correction silently off (`newMovingWallVelocity`, `elasticWallVelocity`, others) | Robust (#760, development) |
 | 31 | Δt-dependent error plateau in `newtonIcoFluid` | discretisation | temporal orders of p and traction stall below Δt ≈ 0.005 | Issue filed (#749); opt-in fix in PR #752 (entry 33) |
 | 32 | `pimpleFluid` pressure order and outlet–wall corner in MMS | discretisation | first-order fluid pressure; L∞ dominated by the outlet corner | Issue filed (#750); `ddtCorr` implicated (entry 33) |
-| 33 | Δt-consistent Rhie–Chow as the `newtonIcoFluid` default (pfv 16, 18) | discretisation | discrete problem depends on Δt: MMS plateau; coarse FSI3 drag −2.2% when Δt halves | Open (opt-in PR #752) |
-| 34 | Non-orthogonal fluid walls: reuse the solid's boundary machinery (`leastSquaresS4f`, corrected conditions) | interface | first-order interface traction on tilting interfaces; with the recipe half-applied, wall mass leak or misread pressure | Open (PR #754) |
+| 33 | Δt-consistent Rhie–Chow as the `newtonIcoFluid` default (pfv 16, 18) | discretisation | discrete problem depends on Δt: MMS plateau; coarse FSI3 drag −2.2% when Δt halves | Opt-in on the QM branch (#752, #785); default pending |
+| 34 | Non-orthogonal fluid walls: reuse the solid's boundary machinery (`leastSquaresS4f`, corrected conditions) | interface | first-order interface traction on tilting interfaces; with the recipe half-applied, wall mass leak or misread pressure | Opt-in on the QM branch (#754); tutorial default pending |
+| 35 | Traction applied with the boundary cell's deformed area (TL solids) | solid | first-order displacement under finite strain (MMS) | Opt-in on the QM branch (#756) |
+| 36 | Displacement-form TL solid: first-order start-up in time | solid | velocity offset from the first step that never decays | Issue filed (#757) |
+| 37 | High-order residual: corner velocity mode on a fine mesh | solid | growing mode at interface/clamp corners (p = 3) | Issue filed (#758) |
+| 38 | Compact solid block overprices bending in slender solids | preconditioner | 180–260 Krylov iterations per Newton iteration on thin walls | Opt-in on the QM branch (#788) |
 
 ## Interface conditions
 
@@ -468,7 +472,7 @@ The entries below come from the manufactured-solution (MMS) FSI case built on 20
   - The QM results use the default coefficient. The ring and the half-cylinder are insensitive to the switch (above).
   - The paper's FSI3 QM runs (fine meshes, Δt 1–2e-4) were already insensitive to Δt: qm_2 drag 461.113 against 461.119. They have not been rerun with the history.
   - Temporal orders of p and traction measured with the default coefficient should be checked against the plateau (entry 31).
-- **State:** Open. PR #752 (`RhieChowTimeHistory yes`, opt-in, off by default) is open and not merged. Philip's view (21 Nov 2026) is that it should become the default, probably not disableable. Two checks come first:
+- **State:** Opt-in on the QM branch: #752 merged 27 Nov 2026 (`RhieChowTimeHistory yes`, off by default), and #785 (merged 28 Nov 2026) makes its stored history use the residual's pressure gradient (`updatePressureGradient()`) when combined with #754. Philip's view (21 Nov 2026) is that it should become the default, probably not disableable. Two checks come first:
   - a Mac-sized mesh-refinement comparison: FSI3 at two levels and two Δt, and the collapsible channel;
   - a CI arm with the option on: the TurekHron `restartTest.sh`, blobInTreacle, and possibly a short MMS temporal check.
 - **Robust fix:**
@@ -516,7 +520,7 @@ The entries below come from the manufactured-solution (MMS) FSI case built on 20
   - **Ring.** Slightly less accurate with the recipe: wet/dry ratio error −0.034% against −0.004%; amplitude loss per period 0.077% against 0.048%.
   - **FSI3, coarse tutorial mesh, t = 6.** The tip uy amplitude drops from 20.9 mm to 15.6 mm, against a benchmark of 34.4 mm. `leastSquaresS4f` alone for the fluid gradients, with plain conditions, gives 15.4 mm, so the change comes from the gradient scheme. Which is more accurate needs a mesh study.
 - **Right choice in the paper:** none of the paper's QM cases needs it (near-orthogonal interfaces). For tilting-interface cases, use the recipe, and take forces from the coupling, not from `forces`.
-- **State:** Open. PR #754 (solver support and README recipe), not merged. The QM tutorials are unchanged.
+- **State:** Opt-in on the QM branch: #754 merged 27 Nov 2026 (solver support and README recipe). The QM tutorials are unchanged; making the recipe their default waits for an FSI3 mesh study and a `forces` function object that is correct with `leastSquaresS4f`.
 - **Robust fix:**
   - an option of `leastSquaresS4f` that sets the boundary normal derivative, for the fluid and for post-processing;
   - field-specific vector caches on all forks;
@@ -550,7 +554,7 @@ The entries below come from the manufactured-solution (MMS) FSI case built on 20
     - **Tip u_y (mean, min–max) over 45.3–49.5:** off 15.966 (15.932–15.998) mm; on 15.965 (15.932–15.997) mm.
     - **Difference (on − off):** −0.0005 mm, steady from t ≈ 45.5. That is −0.003% of 15.97 mm, and 0.2%, 1.3% and 0.7% of the QM–IQN-ILS gaps on levels 1–3 (0.34, 0.04 and 0.08 mm).
     - **Conclusion:** Section 6.3 needs no note.
-- **State:** Issue #755; PR #756 (opt-in, not merged).
+- **State:** Opt-in on the QM branch: #756 merged 27 Nov 2026 (`tractionPatchSurfaceGradient yes`); #755 open until it becomes the default.
 - **Robust fix to consider:**
   - Make the option the default for the TL solids and update the blobInTreacle references (−0.7%).
   - The hoop row on wedge meshes stays first order; a fix would need the rotated face value.
@@ -584,3 +588,12 @@ The entries below come from the manufactured-solution (MMS) FSI case built on 20
   - The high-order appendix (collapsible channel, FSI3) already uses jump stabilisation 0.1, with a repeat at 1.0 where needed. Check for corner growth when quoting order-3 results on long runs or fine meshes.
 - **State:** Issue filed (#758).
 - **Robust fix to consider:** a stabilisation that scales with the deformation or the corner stiffness, or a documented minimum alpha for p = 3.
+
+### 38. Compact solid block overprices bending in slender solids (QM preconditioner)
+
+- **What goes wrong:** the compact solid block of the QM preconditioner (`nonLinGeomTotalLagVelocitySolid::formJacobian`) is one vector Laplacian per velocity component. In the small-strain limit it differs from the elastic operator by (λ+μ)∇×∇×D, so it gives rotations, which carry no elastic energy, the Laplacian energy. Bending of a slender wall is locally a rotation, so the block overprices it. The Krylov iterations grow with slenderness and stiffness: 180–260 per Newton iteration on the collapsible channel, 51–535 for L/h = 50–400.
+- **Evidence:** solids4foam#788 (Sairam Pamulaparthi Venkata); paper Section 3.5.2 and 5.2 (#121); FEniCSx eigenvalue check in `paper-data/solid_block/fenicsx/`.
+- **Right choice:** for slender, bending-dominated solids, the Jacobian of the solid residual as the solid block (`solidJacobian colouredFiniteDifference`, or `automatic`). On the collapsible channel it gives 21–28 Krylov iterations per Newton iteration and 2.00 Newton iterations per step, with the same solution.
+- **State:** Opt-in on the QM branch (#788, merged 28 Nov 2026). The defaults are unchanged. The README documents its limits: the two-layer pattern, the relaxed boundary-condition state, memory in 3-D, and restarts. `systemScaling forceBalanced` is in the same PR; see entry 11 and #717.
+- **Robust fix to consider:** a cheaper analytic approximation of the elastic operator (e.g. the full small-strain stiffness instead of the Laplacian) as the default compact block; an automatic fallback to the compact block when the directional check fails; the selection state written for restarts.
+

@@ -1,0 +1,17 @@
+coll-L1-fd-rho0 coll --coupling qm --dt 0.00625 --rho-ratio 0 --level 1 --solid 80 8 --end 0.3 FD=yes
+coll-L1-fd-rho0.01 coll --coupling qm --dt 0.00625 --rho-ratio 0.01 --level 1 --solid 80 8 --end 0.3 FD=yes
+coll-L1-fd-rho0.1 coll --coupling qm --dt 0.00625 --rho-ratio 0.1 --level 1 --solid 80 8 --end 0.3 FD=yes
+coll-L1-fd-rho10 coll --coupling qm --dt 0.00625 --rho-ratio 10 --level 1 --solid 80 8 --end 0.3 FD=yes
+coll-L1-compact-rho0 coll --coupling qm --dt 0.00625 --rho-ratio 0 --level 1 --solid 80 8 --end 0.3
+coll-L1-compact-rho0.01 coll --coupling qm --dt 0.00625 --rho-ratio 0.01 --level 1 --solid 80 8 --end 0.3
+coll-L1-compact-rho0.1 coll --coupling qm --dt 0.00625 --rho-ratio 0.1 --level 1 --solid 80 8 --end 0.3
+coll-L1-compact-rho1 coll --coupling qm --dt 0.00625 --rho-ratio 1 --level 1 --solid 80 8 --end 0.3
+coll-L1-compact-rho10 coll --coupling qm --dt 0.00625 --rho-ratio 10 --level 1 --solid 80 8 --end 0.3
+ring-fixeddt0.1-weak ring --coupling qm --level weak --steps 25 DT=0.1
+ring-fixeddt0.1-moderate ring --coupling qm --level moderate --steps 25 DT=0.1
+ring-fixeddt0.1-strong ring --coupling qm --level strong --steps 25 DT=0.1
+ring-fixeddt0.1-extended ring --coupling qm --level extended --steps 25 DT=0.1
+ring-n25-weak ring --coupling qm --level weak --steps 25
+ring-n25-moderate ring --coupling qm --level moderate --steps 25
+ring-n25-strong ring --coupling qm --level strong --steps 25
+ring-n25-extended ring --coupling qm --level extended --steps 25

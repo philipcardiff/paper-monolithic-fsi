@@ -35,7 +35,7 @@ ax[0].set_xscale("log")
 ax[0].set_xlabel(r"$\rho_s/\rho_f$")
 ax[0].set_ylabel("Krylov iterations per Newton iteration")
 ax[0].set_ylim(0, 35)
-ax[0].set_title(r"(a) ring ($m^{*} = 100.8$ to $0.101$, right to left)", fontsize=7)
+ax[0].set_title(r"(a) ring ($m^{*} = 100.8$ to $0.101$, left to right)", fontsize=7)
 ax[0].legend(fontsize=5.5, frameon=False, loc="lower left", ncol=2)
 
 # (b) collapsible channel: rho_f fixed, rho_s varied; massless wall at a separate position

@@ -57,7 +57,7 @@ Every difference in Table~\ref{tab:discretisation_differences} is a consistent d
 		\addlinespace
 		Pressure--velocity coupling & Rhie--Chow stabilisation term in the residual & PISO flux correction & $O(h^2)$ \\
 		\addlinespace
-		Interface pressure & normal gradient from the momentum equation, acceleration and viscous terms & acceleration term of the normal gradient (IQN-ILS on the tube; zero for Aitken on the steady cavity) or Robin condition (Robin--Neumann) & $O(h)$ in the wall pressure \\
+		Interface pressure & normal gradient from the normal momentum equation: wall acceleration and viscous terms & acceleration term only (IQN-ILS on the tube; Robin condition for Robin--Neumann); zero gradient (Aitken on the steady cavity) & $O(h)$ in the wall pressure where an omitted term is non-zero: the viscous term (both cases, also at steady state) and the wall acceleration (cavity, transient only) \\
 		\addlinespace
 		Interface velocity and wall flux & solid velocity extrapolated to the face; absolute flux in continuity & BDF2 velocity of the face centres; normal part from the mesh flux & $O(\Delta t^2)$; none at steady state \\
 		\addlinespace
@@ -162,7 +162,7 @@ The quasi-monolithic coupling needs 1.6--1.7 Newton iterations per step at $\Del
 Both reach the steady state at about the same pseudo-time: $u_y$(A) is within $10^{-4}$ of its final value after $167\,\mathrm{s}$ with the quasi-monolithic coupling and after $155$--$174\,\mathrm{s}$ with Aitken, so the different solid time integration and time steps change the time to steady state little.
 Even so, the quasi-monolithic coupling costs 1.6 to 2.9 times as much as Aitken to reach the steady state, the ratio falling with refinement as Aitken's time step falls: a quasi-monolithic step, whose Newton iterations need 25--89 Krylov iterations on average, costs 2.7 to 13 times as much as an Aitken step.
 Aitken is used here because it is the partitioned coupling used for this case in the verification study.
-IQN-ILS or Robin--Neumann coupling would probably need fewer coupling iterations per step and so cost less, but would converge to the same partitioned solution, to within the coupling tolerance.
+IQN-ILS or Robin--Neumann coupling, not run on this case, are expected to need fewer coupling iterations per step and so to cost less, but to converge to the same partitioned solution, to within the coupling tolerance.
 
 %%--------------------------------------------------------------------------------------------------------------------%%
 \subsubsection{Pulsatile compliant tube}\label{sec:womersley_consistency}

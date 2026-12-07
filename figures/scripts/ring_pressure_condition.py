@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 root = Path(__file__).resolve().parents[2]
 rows = list(csv.DictReader(open(root / "paper-data/ring_pressure_condition.csv")))
 plt.rcParams.update({"font.size": 8, "font.family": "serif"})
-fig, ax = plt.subplots(1, 2, figsize=(6.0, 3.0), constrained_layout=True)
+fig, ax = plt.subplots(1, 2, figsize=(5.90, 2.95), constrained_layout=True)
 colour = {"moderate": "tab:blue", "strong": "tab:red"}
 style = {"normalMomentum": dict(marker="o", ls="-", label="normal momentum"),
          "zeroGradient": dict(marker="s", ls="--", mfc="white", label="zero gradient")}
@@ -40,11 +40,11 @@ f, l = series("dry", "", "loss_per_period")
 ax[1].loglog(f, l, color="k", marker="x", lw=1, ms=5, label="dry ring")
 for a, y0, s, txt, yt in ((ax[0], 5e-1, 1, "slope 1", 2.2e-1), (ax[0], 4e-2, 2, "slope 2", 4e-3)):
     a.loglog([1, 4], [y0, y0 / 4**s], color="0.4", lw=0.7, ls=":")
-    a.text(2.3, yt, txt, fontsize=7, color="0.3")
+    a.text(2.3, yt, txt, fontsize=8, color="0.3")
 ax[0].set(xlabel="mesh refinement factor", ylabel="|ratio error| (%)", title="(a)")
 ax[1].set(xlabel="mesh refinement factor", ylabel="|amplitude loss per period| (%)", title="(b)")
 for a in ax:
     a.set_xticks([1, 2, 4]); a.set_xticklabels(["1", "2", "4"]); a.minorticks_off()
-ax[0].legend(fontsize=6, frameon=False, loc="lower left")
-ax[1].legend(fontsize=6, frameon=False, loc="center")
+ax[0].legend(fontsize=8, frameon=False, loc="lower left")
+ax[1].legend(fontsize=8, frameon=False, loc="center")
 fig.savefig(root / "figures/ringAddedMass-pressure-condition.pdf")

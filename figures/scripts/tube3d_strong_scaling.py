@@ -22,7 +22,7 @@ style = {"mono": dict(marker="o", ls="-", label="quasi-monolithic"),
 colour = {"L2": "tab:blue", "L3": "tab:red"}
 
 plt.rcParams.update({"font.size": 8, "font.family": "serif"})
-fig, ax = plt.subplots(1, 3, figsize=(7.0, 2.4), constrained_layout=True)
+fig, ax = plt.subplots(1, 3, figsize=(5.90, 2.75), constrained_layout=True)
 for (c, l), rs in sorted(series.items()):
     n = [int(r["ranks"]) for r in rs]
     t = [float(r["median_elapsed_win_s"]) / (steps - 1) for r in rs]
@@ -38,16 +38,16 @@ for (c, l), rs in sorted(series.items()):
         ax[2].semilogx(n, [float(r["ksp_per_newton"]) for r in rs], **kw)
 
 ax[0].axvspan(0.8, 16, color="0.92", zorder=0)
-ax[0].text(1.1, 0.85, "one NUMA\ndomain", transform=ax[0].get_xaxis_transform(), fontsize=7, va="top")
+ax[0].text(1.1, 0.85, "one NUMA\ndomain", transform=ax[0].get_xaxis_transform(), fontsize=8, va="top")
 ax[0].set(xlabel="processes", ylabel="elapsed time per step (s)", title="(a)")
 ax[1].axhline(1.0, color="0.5", lw=0.6)
 ax[1].set(xlabel="processes", ylabel="efficiency relative to 16 processes", ylim=(0, 1.3), xlim=(12, 170), title="(b)")
 ax[2].set(xlabel="processes", ylabel="Krylov iterations per Newton it.", ylim=(0, 32), title="(c)")
 for a in ax:
-    ticks = [16, 32, 64, 128] if a is ax[1] else [1, 2, 4, 8, 16, 32, 64, 128]
+    ticks = [16, 32, 64, 128] if a is ax[1] else [1, 4, 16, 64]
     a.set_xticks(ticks)
     a.set_xticklabels([str(x) for x in ticks])
     a.minorticks_off() if a is not ax[0] else None
 h, lab = ax[0].get_legend_handles_labels()
-ax[2].legend(h, lab, fontsize=6, frameon=False, loc="lower right")
+fig.legend(h, lab, fontsize=8, frameon=False, loc="outside lower center", ncol=2)
 fig.savefig(root / "figures/3dTube-strong-scaling.pdf")

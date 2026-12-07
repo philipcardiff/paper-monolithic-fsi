@@ -29,7 +29,7 @@ plt.rcParams.update({"font.size": 8, "font.family": "serif",
                      "mathtext.fontset": "cm"})
 panels = (("ux_mean", r"$u_x$(A) mean"), ("uy_amplitude", r"$u_y$(A) amplitude"),
           ("drag_amplitude", "drag amplitude"), ("lift_amplitude", "lift amplitude"))
-fig, axes = plt.subplots(1, 4, figsize=(6.3, 2.2), sharey=True,
+fig, axes = plt.subplots(1, 4, figsize=(5.90, 2.06), sharey=True,
                          constrained_layout=True)
 for ax, (q, title) in zip(axes, panels):
     ax.axhspan(3, 5, color="0.9", lw=0)
@@ -43,12 +43,12 @@ for ax, (q, title) in zip(axes, panels):
         if cpl == "qm":
             for L, xi, yi in zip((1, 2, 3), x, y):
                 ax.annotate(f"L{L}", (xi, yi), textcoords="offset points",
-                            xytext=(3, -9), ha="left", fontsize=6.5,
+                            xytext=(3, -9), ha="left", fontsize=8,
                             color="tab:blue")
     ax.set_title(title, fontsize=8)
     ax.set_xlabel("core-hours per s")
     ax.set_ylim(0.1, 10)
     ax.grid(True, which="major", color="0.85", lw=0.5)
 axes[0].set_ylabel("relative error (%)")
-axes[0].legend(frameon=False, fontsize=6.5, loc="lower right")
+axes[0].legend(frameon=False, fontsize=8, loc="lower right")
 fig.savefig(root / "figures/HronTurek3-work-precision.pdf")

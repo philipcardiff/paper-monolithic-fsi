@@ -28,7 +28,7 @@ def rows(path):
 plt.rcParams.update({"font.size": 8, "font.family": "serif", "mathtext.fontset": "cm"})
 STY = {"QM": dict(color=("#6baed6", "#2171b5", "#08306b"), ls="-", name="quasi-monolithic"),
        "P": dict(color=("#fb6a4a", "#cb181d", "#67000d"), ls="--", name="IQN-ILS")}
-fig = plt.figure(figsize=(6.3, 4.8), constrained_layout=True)
+fig = plt.figure(figsize=(5.90, 5.60), constrained_layout=True)
 gs = fig.add_gridspec(2, 6)
 ax_a = fig.add_subplot(gs[0, :4]); ax_b = fig.add_subplot(gs[0, 4:])
 ax_c = fig.add_subplot(gs[1, :3]); ax_d = fig.add_subplot(gs[1, 3:], sharey=None)
@@ -40,12 +40,11 @@ for c in ("QM", "P"):
         run = f"{c}_rF{L}"
         pts = [(ti, float(r[run])) for ti, r in zip(t, hist) if r[run]]
         if pts:
-            ax_a.plot(*zip(*pts), lw=0.8, ls=STY[c]["ls"], color=STY[c]["color"][L], label=f"{STY[c]['name']}, level {L + 1}")
+            ax_a.plot(*zip(*pts), lw=0.8, ls=STY[c]["ls"], color=STY[c]["color"][L], label=f"{'QM' if c == 'QM' else 'IQN-ILS'}, level {L + 1}")
 ax_a.axhline(16.41, color="0.35", lw=0.8, ls=":", label="measured (MRI)")
 ax_a.axvspan(40, 45, color="0.92", lw=0, zorder=0)
 ax_a.set_xlim(0, 45); ax_a.set_ylim(14.5, 19.5)
 ax_a.set_xlabel("$t$ (s)"); ax_a.set_ylabel("tip deflection $u_y$ (mm)")
-ax_a.legend(frameon=False, fontsize=6, ncol=3, loc="upper right")
 ax_a.set_title("(a)", fontsize=8, loc="left")
 # (b)
 line = rows(D / "centreline.csv")
@@ -55,7 +54,7 @@ for run, c, L in (("QM_rF0", "QM", 0), ("QM_rF2", "QM", 2), ("P_rF0", "P", 0), (
     pts = [(float(r["z_mm"]), float(r["y_mm"])) for r in line if r["run"] == run]
     if pts:
         ax_b.plot(*zip(*pts), lw=0.9, ls=STY[c]["ls"], color=STY[c]["color"][L], label=f"{'QM' if c == 'QM' else 'IQN-ILS'}, level {L + 1}")
-ax_b.set_xlabel("$z$ (mm)"); ax_b.set_ylabel("$y$ (mm)"); ax_b.legend(frameon=False, fontsize=6, loc="upper left", handlelength=1.5, borderaxespad=0.2)
+ax_b.set_xlabel("$z$ (mm)"); ax_b.set_ylabel("$y$ (mm)")
 ax_b.set_title("(b)", fontsize=8, loc="left")
 # (c, d)
 prof = rows(D / "profiles.csv")          # MRI and voxel averages at the MRI points
@@ -85,8 +84,13 @@ for ax, z, lab in ((ax_c, "10", "(c) $z = 10$ mm"), (ax_d, "30", "(d) $z = 30$ m
                 label=f"{'QM' if c == 'QM' else 'IQN-ILS'}, level {L + 1}, voxel average")
     ax.set_xlim(-38, 38)
     ax.set_xlabel("$y$ (mm)"); ax.set_ylabel("$v_z$ (mm/s)"); ax.set_title(lab, fontsize=8, loc="left")
-h, l = ax_c.get_legend_handles_labels()
-fig.legend(h, l, frameon=False, fontsize=6, ncol=4, loc="outside lower center")
+ha, la = ax_a.get_legend_handles_labels()
+hc, lc = ax_c.get_legend_handles_labels()
+seen = {}
+for hh, ll in list(zip(ha, la)) + list(zip(hc, lc)):
+    seen.setdefault(ll, hh)
+order = [k for k in seen if k.startswith("QM")] + [k for k in seen if k.startswith("IQN")] + [k for k in seen if not k.startswith(("QM", "IQN"))]
+fig.legend([seen[k] for k in order], order, frameon=False, fontsize=8, ncol=3, loc="outside lower center")
 for ax in (ax_a, ax_b, ax_c, ax_d):
     ax.grid(True, color="0.9", lw=0.5)
 fig.savefig(root / "figures/hessenthaler-results.pdf")

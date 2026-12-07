@@ -27,7 +27,7 @@ SOLID = "#c9dcf0"
 out, mesh = sys.argv[1], sys.argv[2]
 polys = plane_faces(mesh, ("x", "y"))
 
-fig = plt.figure(figsize=(6.3, 3.6))
+fig = plt.figure(figsize=(5.90, 3.37))
 ax = fig.add_axes([0.02, 0.50, 0.96, 0.48])
 bx = fig.add_axes([0.10, 0.02, 0.80, 0.44])
 
@@ -58,17 +58,17 @@ dim(ax, (-0.06, 0), (-0.06, 0.41), "0.41", (-0.055, 0))
 ax.text(1.25, 0.44, "no slip", ha="center", va="bottom")
 ax.text(1.25, -0.015, "no slip", ha="center", va="top")
 ax.set_xlim(-0.16, 2.62)
-ax.text(0.03, 0.36, "parabolic\ninflow", ha="left", va="top", fontsize=7)
-ax.text(2.47, 0.36, "outlet\n$p = 0$", ha="right", va="top", fontsize=7)
+ax.text(0.03, 0.36, "parabolic\ninflow", ha="left", va="top", fontsize=8)
+ax.text(2.47, 0.36, "outlet\n$p = 0$", ha="right", va="top", fontsize=8)
 ax.set_title("(a)", loc="left", fontsize=8)
 
 bx.set_xlim(0.08, 0.72)
 bx.set_ylim(0.11, 0.29)
 bx.text(0.2, 0.2, "$r = 0.05$\n$(0.2, 0.2)$", ha="center", va="center",
-        fontsize=6.5, zorder=6)
+        fontsize=8, zorder=6)
 bx.text(0.42, 0.2, "flag $0.35 \\times 0.02$", ha="center", va="center",
-        fontsize=7, zorder=6)
-bx.text(0.607, 0.207, "A $(0.6, 0.2)$", ha="left", va="bottom", fontsize=7,
+        fontsize=8, zorder=6)
+bx.text(0.607, 0.207, "A $(0.6, 0.2)$", ha="left", va="bottom", fontsize=8,
         zorder=6)
 bx.set_title("(b)", loc="left", fontsize=8)
 fig.savefig(out, dpi=600)

@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 
 root = Path(__file__).resolve().parents[2]
 plt.rcParams.update({"font.size": 8, "font.family": "serif"})
-fig, ax = plt.subplots(1, 2, figsize=(6.0, 2.8), constrained_layout=True)
+fig, ax = plt.subplots(1, 2, figsize=(5.31, 2.48), constrained_layout=True)
 for cpl, name, kw in (("qm", "quasi-monolithic", dict(marker="o", ls="-", color="tab:blue")),
                       ("iqn", "IQN-ILS", dict(marker="s", ls="--", mfc="white", color="tab:red"))):
     rows = [r for r in csv.DictReader(open(root / f"paper-data/blob_time_{cpl}.csv"))
@@ -26,7 +26,7 @@ for a, lab in zip(ax, (r"change in $u_x$(A) (m)", r"change in interface position
     x = [0.03125, 0.125]
     y0 = 3e-6 if lab.startswith("change in $u") else 1.5e-5
     a.loglog(x, [y0, y0 * 16], color="0.4", lw=0.8)
-    a.text(0.05, y0 * 5, "2", fontsize=7, color="0.4")
+    a.text(0.05, y0 * 5, "2", fontsize=8, color="0.4")
     a.set_xlabel(r"$\Delta t$ (s)")
     a.set_xticks([0.015625, 0.03125, 0.0625, 0.125])
     a.set_xticklabels(["1/64", "1/32", "1/16", "1/8"])

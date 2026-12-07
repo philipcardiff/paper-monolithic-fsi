@@ -32,7 +32,7 @@ GRID_NA = "#a3a29c"  # not applicable (RN at a massless wall)
 COUPLINGS = [("aitken", "Aitken", "s", False), ("iqn", "IQN-ILS", "^", False),
              ("rn", "Robin–Neumann", "D", False), ("qm", "Quasi-monolithic", "o",
                                                   True)]
-CODE = {"cap": "cap", "newton": "Nwt", "mesh": "mesh", "nan": "NaN",
+CODE = {"cap": "C", "newton": "N", "mesh": "mesh", "nan": "NaN",
         "diverged": "div",
         "timeout": "t/o", "crash": "crash"}
 
@@ -76,9 +76,8 @@ def main():
         xtick = [f"{x:g}" for x in xs]
         title = "collapsibleChannel, fluid L2, solid 640×8 (AMI), to t = 0.75 s"
 
-    fig, ax = plt.subplots(figsize=(1.45 * len(xs) + 1.6,
-                                    0.62 * len(ys) + 1.5))
-    off = [-0.3, -0.1, 0.1, 0.3]
+    fig, ax = plt.subplots(figsize=(5.9, 0.62 * len(ys) + 1.5))
+    off = [-0.33, -0.11, 0.11, 0.33]
     for i, x in enumerate(xs):
         for j, y in enumerate(ys):
             for k, (c, _, marker, filled) in enumerate(COUPLINGS):
@@ -95,9 +94,9 @@ def main():
                          r["iters_mean"] else CODE.get(r["status"],
                                                        r["status"]))
                 if na:
-                    label = "n/a"
+                    label = "–"
                 ax.text(i + off[k], j - 0.3, label, ha="center", va="top",
-                        fontsize=6.5, color=MUTED if ok or na else CRITICAL)
+                        fontsize=8, color=MUTED if ok or na else CRITICAL)
     ax.set_xticks(range(len(xs)), xtick)
     ax.set_yticks(range(len(ys)), [ylab[y] for y in ys])
     ax.set_xlim(-0.55, len(xs) - 0.45)
@@ -121,8 +120,8 @@ def main():
         handles.append(Line2D([], [], marker="D", ms=7, color=GRID_NA,
                               mfc="none", linestyle="none",
                               label="not applicable"))
-    ax.legend(handles=handles, loc="upper center", ncol=6, fontsize=7,
-              frameon=False, bbox_to_anchor=(0.5, -0.16 - 0.02 * len(ys)),
+    ax.legend(handles=handles, loc="upper center", ncol=6, fontsize=8,
+              frameon=False, bbox_to_anchor=(0.5, -0.10 - 0.01 * len(ys)),
               handletextpad=0.2, columnspacing=1.0)
     fig.tight_layout()
     for ext in ("pdf", "png"):

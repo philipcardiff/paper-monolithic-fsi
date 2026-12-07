@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 root = Path(__file__).resolve().parents[2]
 rows = list(csv.DictReader(open(root / "paper-data/newton_histories.csv")))
 plt.rcParams.update({"font.size": 8, "font.family": "serif"})
-fig, ax = plt.subplots(1, 2, figsize=(6.0, 3.0), constrained_layout=True)
+fig, ax = plt.subplots(1, 2, figsize=(5.90, 2.95), constrained_layout=True)
 series = [("mf", "matrix-free, Krylov tol. $10^{-4}$", dict(color="k", marker="o")),
           ("mf-ksp1e-8", "matrix-free, Krylov tol. $10^{-8}$", dict(color="tab:blue", marker="s", mfc="white")),
           ("assembled", "assembled approximate Jacobian", dict(color="tab:red", marker=".", ls="--"))]
@@ -28,7 +28,7 @@ for a, (case, step, title) in zip(ax, (("tube", "2", "(a) 3dTube, level 2"),
         a.semilogy([k for k, _ in h], [f / f0 for _, f in h], label=label,
                    **dict(dict(ms=3, lw=1), **kw))
     a.axhline(1e-6, color="0.5", lw=0.6, ls=":")
-    a.text(a.get_xlim()[1], 1.4e-6, "default tolerance", ha="right", fontsize=6, color="0.4")
+    a.text(a.get_xlim()[1], 1.4e-6, "default tolerance", ha="right", fontsize=8, color="0.4")
     a.set(xlabel="Newton iteration", ylabel=r"$\|F_k\| / \|F_0\|$", title=title, ylim=(1e-15, 3))
-ax[0].legend(fontsize=6, frameon=False, loc="upper right")
+ax[0].legend(fontsize=8, frameon=False, loc="upper right")
 fig.savefig(root / "figures/newton-convergence.pdf")

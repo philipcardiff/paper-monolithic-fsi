@@ -25,7 +25,7 @@ Here it compares the quasi-monolithic and partitioned couplings in three dimensi
 \begin{figure}[htbp]
 	\centering
 	\includegraphics[width=\textwidth]{figures/3dTube-field}
-	\caption{Three-dimensional elastic tube at $t = 4\,\mathrm{ms}$, quasi-monolithic coupling on the level-1 mesh: fluid kinematic pressure on the longitudinal symmetry plane of the half tube (the quarter model reflected) and the wall coloured by its displacement magnitude, drawn displaced and magnified ten times. The pulse, applied at the inlet (left) for $3\,\mathrm{ms}$, travels along the tube and dilates the wall as it passes.}
+	\caption{Three-dimensional elastic tube at $t = 4\,\mathrm{ms}$ on the level-1 mesh, perspective view of the computed quarter: fluid pressure on the symmetry plane and the wall coloured by its radial displacement. The wall and the fluid mesh are both drawn displaced by ten times their displacement. The pulse, applied at the inlet for $3\,\mathrm{ms}$, travels along the tube and dilates the wall as it passes. The fields shown are from the Robin--Neumann coupling; on this mesh the quasi-monolithic solution differs from it by at most $1.2\%$ in the monitored quantities (Table~\ref{tab:tube3d_consistency}).}
 	\label{fig:tube3d_field}
 \end{figure}
 
@@ -145,7 +145,7 @@ The variants are: an upper-triangular instead of a full Schur factorisation of t
 
 The default settings are the fastest of the seven; every variant reaches the same solution, so the choice is one of cost only.
 % Data: paper-data/solid_block (claims.csv U1; runs E16_head/tube_off, tube_fd, tube_auto).
-The Jacobian of the solid residual as the solid block (Section~\ref{sec:solid_block}), tested separately on level 1 in serial over 60 steps with the Newton tolerance of $10^{-4}$ of the solids4foam tutorial, leaves the Krylov iterations unchanged on this thick wall (14.2 against 14.5 per Newton iteration), but the run costs about 30\,\% more (single runs, total solver CPU time, outside the timing protocol), as BoomerAMG then works on a solid block with three times the non-zeros; the automatic option keeps the compact block here.
+The Jacobian of the solid residual as the solid block (Section~\ref{sec:solid_block}), tested separately on level 1 in serial over 60 steps with a Newton tolerance of $10^{-4}$, leaves the Krylov iterations unchanged on this thick wall (14.2 against 14.5 per Newton iteration), but the run costs about 30\,\% more (single runs, total solver CPU time, outside the timing protocol), as BoomerAMG then works on a solid block with three times the non-zeros; the automatic option keeps the compact block here.
 The solid-block preconditioner has the largest effect: the replicated LU factorisation multiplies the cost by eight at unchanged iteration counts, since its cost and memory do not fall with the number of processes (on 4 processes it costs 2.6 times as much as BoomerAMG); in the two-dimensional cases, whose solid blocks are small, it remains the cheaper choice, as BoomerAMG there doubles the Krylov iterations on the ring.
 A looser Krylov tolerance saves Krylov iterations but costs Newton iterations and is slower overall.
 Rebuilding the Jacobian and preconditioner every Newton iteration (lag 1) leaves the iteration counts unchanged and costs $26\%$ more than the default lag of eight; the upper-triangular Schur factorisation saves the second pressure solve but needs $38\%$ more Krylov iterations, for $25\%$ more time.

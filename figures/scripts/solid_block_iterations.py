@@ -12,7 +12,7 @@ import matplotlib.ticker as mt
 root = Path(__file__).resolve().parents[2]
 rows = list(csv.DictReader(l for l in open(root / "paper-data/solid_block/slenderness.csv") if not l.startswith("#")))
 plt.rcParams.update({"font.size": 8, "font.family": "serif"})
-fig, ax = plt.subplots(1, 2, figsize=(6.0, 2.6), constrained_layout=True)
+fig, ax = plt.subplots(1, 2, figsize=(5.90, 2.56), constrained_layout=True)
 style = {"compact": dict(color="tab:red", label="compact block"),
          "colouredFD": dict(color="tab:blue", label="finite-difference block")}
 for blk, kw in style.items():
@@ -27,11 +27,11 @@ for blk, kw in style.items():
 ax[0].set(xlabel="$L/h$", ylabel="Krylov iterations per Newton iteration", title="(a) wall slenderness")
 ax[0].xaxis.set_major_formatter(mt.ScalarFormatter()); ax[0].xaxis.set_minor_formatter(mt.NullFormatter())
 ax[0].set_xticks([50, 100, 200, 400])
-ax[0].legend(fontsize=6, frameon=False, loc="center right")
+ax[0].legend(fontsize=8, frameon=False, loc="center right")
 ax[1].set(xlabel="factor on $E$ ($L/h = 200$)", title="(b) wall stiffness", yscale="log")
 ax[1].set_xticks([0.125, 1, 8]); ax[1].set_xticklabels(["1/8", "1", "8"]); ax[1].xaxis.set_minor_formatter(mt.NullFormatter())
 for a in ax:
     a.set_ylim(15, 700)
     a.set_yticks([20, 50, 100, 200, 500]); a.yaxis.set_major_formatter(mt.ScalarFormatter()); a.yaxis.set_minor_formatter(mt.NullFormatter())
-ax[1].legend(fontsize=6, frameon=False, loc="center right")
+ax[1].legend(fontsize=8, frameon=False, loc="center right")
 fig.savefig(root / "figures/solid-block-iterations.pdf")

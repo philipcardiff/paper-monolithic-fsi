@@ -19,7 +19,7 @@ qoi = {"wallMid_amp": ("wall amplitude", "o", "tab:red"),
 panels = [("mesh refinement factor", [(1, "m1-n200"), (2, "m2-n200"), (4, "m4-n200")]),
           ("steps per period", [(50, "m2-n50"), (100, "m2-n100"), (200, "m2-n200"), (400, "m2-n400")])]
 plt.rcParams.update({"font.size": 8, "font.family": "serif"})
-fig, ax = plt.subplots(1, 2, figsize=(6.0, 3.0), constrained_layout=True, sharey=True)
+fig, ax = plt.subplots(1, 2, figsize=(5.02, 2.90), constrained_layout=True, sharey=True)
 for a, (xlabel, cells) in zip(ax, panels):
     x = [c[0] for c in cells]
     band = [max(abs(float(val[(c, q)]["iqn_minus_rn"])) for q in qoi) for _, c in cells]
@@ -38,5 +38,5 @@ h, lab = ax[1].get_legend_handles_labels()
 h += [Line2D([], [], color="0.3", marker="o", mfc="white", ls="--", lw=0.8, ms=4),
       Line2D([], [], color="0.3", marker="o", ls="-", lw=1, ms=4)]
 lab += ["QM traction without the transpose term", "QM traction with the transpose term"]
-fig.legend(h, lab, fontsize=6, frameon=False, loc="outside lower center", ncol=4)
+fig.legend(h, lab, fontsize=8, frameon=False, loc="outside lower center", ncol=2)
 fig.savefig(root / "figures/womersleyTube-consistency.pdf")

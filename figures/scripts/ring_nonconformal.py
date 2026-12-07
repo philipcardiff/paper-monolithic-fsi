@@ -15,7 +15,7 @@ root = Path(__file__).resolve().parents[2]
 rows = [r for r in csv.DictReader(open(root / "paper-data/ring_nonconformal.csv"))
         if r["level"] == "strong"]
 plt.rcParams.update({"font.size": 8, "font.family": "serif"})
-fig, ax = plt.subplots(1, 2, figsize=(6.0, 3.0), constrained_layout=True)
+fig, ax = plt.subplots(1, 2, figsize=(5.90, 2.95), constrained_layout=True)
 series = [("conformal", "directMap", "conformal", dict(color="k", marker="x", ms=5)),
           ("coarser", "interp", "coarser solid, interpolated", dict(color="tab:blue", marker="s", mfc="white")),
           ("coarser", "cons", "coarser solid, conservative", dict(color="tab:blue", marker="s", ls="--")),
@@ -32,5 +32,5 @@ ax[0].set(xscale="log", xlabel="mesh refinement factor", ylabel="max relative fo
 ax[1].set(xscale="log", xlabel="mesh refinement factor", ylabel="|ratio error| (%)", title="(b)")
 for a in ax:
     a.set_xticks([1, 2, 4]); a.set_xticklabels(["1", "2", "4"]); a.minorticks_off()
-ax[0].legend(fontsize=6, frameon=False, loc="center right")
+ax[0].legend(fontsize=8, frameon=False, loc="center right")
 fig.savefig(root / "figures/ringAddedMass-nonconformal.pdf")

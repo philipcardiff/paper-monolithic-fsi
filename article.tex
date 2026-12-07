@@ -129,13 +129,13 @@ textheight=24cm, % llncs has 19.3cm
 
 
 \abstract{
-Partitioned finite volume fluid--solid interaction (FSI) coupling iterations converge slowly or fail when the added mass of the fluid is large.
-We present a quasi-monolithic cell-centred finite volume method in which the arbitrary Lagrangian--Eulerian fluid and total Lagrangian velocity-form solid equations form one residual, solved by a Jacobian-free Newton--Krylov method with a field-split preconditioner; the mesh motion stays outside the Newton system.
-Exact solutions for an added-mass ring and a pulsatile tube show which interface pressure and traction conditions give second-order accuracy.
-On matched meshes the quasi-monolithic and partitioned solutions agree to within 1.0\% in the Turek--Hron FSI3 benchmark quantities.
-Over the robustness maps, down to a massless wall, the method needs two to four Newton iterations per step, with Krylov iterations insensitive to the added mass, whereas Aitken and interface quasi-Newton (IQN-ILS) coupling mostly reach their iteration cap on a collapsible channel at solid-to-fluid density ratios of 0.1 and below.
-On its thin wall, a finite-difference solid block makes the Krylov iterations independent of the wall slenderness.
-Relative to IQN-ILS the method is 1.4 to 6 times cheaper under strong added mass, but up to 1.9 times as expensive where few coupling iterations suffice, including a three-dimensional flap experiment whose measured centreline both reproduce; on a three-dimensional tube it costs up to 3.5 times as much as Robin--Neumann coupling, with a single-node parallel efficiency of 0.81 from 16 to 128 cores.
+Partitioned fluid--solid interaction (FSI) couplings converge slowly or fail when the fluid added mass is large.
+We present a quasi-monolithic cell-centred finite volume method in which the arbitrary Lagrangian--Eulerian fluid and total Lagrangian velocity-form solid equations form one residual, solved by a Jacobian-free Newton--Krylov method with a fluid--solid field-split preconditioner; the mesh motion stays outside the Newton system.
+We show that compact finite volume linearisations are effective preconditioners but give only linear convergence as Newton operators; that, against exact solutions, the discrete interface pressure and traction conditions decide whether the coupled solution is second-order accurate and whether the coupling adds damping; and that the compact solid block degrades with wall slenderness under bending, which a coloured finite-difference solid Jacobian remedies.
+A transpose-based load transfer balances the interface force to round-off on non-matching meshes.
+The method agrees with partitioned solutions and benchmark references, and reproduces a measured three-dimensional flap deflection.
+Down to a massless solid it needs two to four Newton iterations per step, with Krylov iterations insensitive to the added mass, whereas accelerated Dirichlet--Neumann couplings mostly fail on a collapsible channel at solid-to-fluid density ratios of 0.1 and below.
+Relative to interface quasi-Newton coupling it is up to six times cheaper under strong added mass but up to about twice as expensive where few coupling iterations suffice; Robin--Neumann coupling is cheaper on a three-dimensional tube, where the method's single-node parallel efficiency is 0.81 at 128 cores.% RERUN: cost ratios and efficiency
 The implementation and all cases are openly available in solids4foam.
 }
 
@@ -255,6 +255,8 @@ After using these tools, the authors reviewed and edited the content as needed a
 \input{sectionAppendixHighOrderSolid.tex}
 
 \input{sectionAppendixSolidBlock.tex}
+
+\input{sectionAppendixWomersleyProfile.tex}
 
 
 \end{appendices}

@@ -438,12 +438,14 @@ The viscous part of Equation~\eqref{eqn:interface_fluid_traction} is therefore e
 
 \paragraph{Mass flux.}
 On the interface, the relative (ALE) flux in the convective term is set to zero, consistent with the no-slip condition, while the flux in the continuity equation, Equation~\eqref{eqn:fluid_pressure_residual}, is the absolute flux of the interface velocity, $\bb{\Gamma}_f \cdot \bb{v}^{\Gamma}_f$, i.e.\ the same flux that would convect momentum.
-The mesh, however, is moved to the predicted interface position $\bb{D}_S^{n,*}$ (Section~\ref{sec:fluid_mesh_motion}), not to the position given by the converged solid velocity, so the wall flux $\bb{\Gamma}_f\cdot\bb{v}^\Gamma_f$ differs from the mesh flux $\phi^\Gamma_f$ of Equation~\eqref{eqn:gcl_swept_volume} by $\varepsilon_f = \bb{\Gamma}_f\cdot\bb{v}^\Gamma_f - \phi^\Gamma_f$, the volume per unit time that crosses the wall relative to the mesh.
-With the solid displacement updated by BDF2 from the converged velocity, $\varepsilon_f$ is the BDF2 rate of the prediction error $\bb{e}^{n} = \bb{D}_S^{n} - \bb{D}_S^{n,*} = O(\Delta t^3)$, to leading order $\varepsilon_f^n \approx \bb{\Gamma}_f\cdot(3\bb{e}^{n} - 4\bb{e}^{n-1} + \bb{e}^{n-2})/(2\Delta t)$, so $\varepsilon_f = O(\Delta t^2)$.
-The coefficients $3$, $-4$ and $1$ sum to zero, so the sum over the steps telescopes: for a slowly varying face area vector and with the Euler first step (Section~\ref{sec:fv_discretisation}), the total volume that has crossed the wall after $n$ steps is $\Delta t\sum_{m\le n}\varepsilon_f^m \approx \bb{\Gamma}_f\cdot(3\bb{e}^{n} - \bb{e}^{n-1} - \bb{e}^{1})/2$, i.e.\ of the order of the two most recent prediction errors plus a fixed start-up contribution, not of the sum of all the errors.
-Put differently, apart from the start-up, the mesh face lags or leads the solid wall only by the current prediction error, since each step's prediction starts again from the corrected solid displacement, and this gap does not grow with time (Appendix~\ref{app:interface_flux}).
-The relative flux in the convective term is nevertheless set to zero on the interface, as stated above; this neglects a convective flux $\varepsilon_f \bb{v}_f$ of the same order, $O(\Delta t^2)$.
-The measured mismatch and leakage, given in Appendix~\ref{app:interface_flux}, fall with the time step at the expected rate and do not accumulate.
+Three properties should be distinguished.
+The discrete geometric conservation law holds exactly for the mesh fluxes, Equation~\eqref{eqn:gcl_swept_volume}, so a uniform flow through the moving mesh produces no spurious mass source.
+Discrete continuity holds, to the Newton tolerance, with the wall flux of the converged solid velocity.
+The mesh, however, is moved to the predicted interface position $\bb{D}_S^{n,*}$ (Section~\ref{sec:fluid_mesh_motion}), not to the position given by the converged solid velocity, so the wall flux differs from the mesh flux $\phi^\Gamma_f$ by $\varepsilon_f = \bb{\Gamma}_f\cdot\bb{v}^\Gamma_f - \phi^\Gamma_f$, the volume per unit time that crosses the wall relative to the mesh.
+This geometric mismatch is a time-discretisation error, not exact: $\varepsilon_f = O(\Delta t^2)$, and for slowly varying face areas the volume that has crossed the wall stays of the order of the current prediction error, plus a fixed start-up contribution, instead of accumulating over the steps (Appendix~\ref{app:interface_flux}).
+The relative convective flux set to zero neglects a convective flux $\varepsilon_f \bb{v}_f$ of the same order.
+The measured mismatch and leakage, given in Appendix~\ref{app:interface_flux}, fall with the time step at the expected rate and do not grow over the runs.
+% TODO(diag): add the measured maximum of the relative mismatch after the start-up for the cases of the paper (number from the diagnostics agent).
 
 \paragraph{Transfer between non-conformal interfaces.}
 Interface quantities are transferred between the fluid and solid interface faces with face-area weights.

@@ -54,8 +54,9 @@ The residual definitions differ, so equal tolerances do not imply equal iterativ
 
 \paragraph{Accuracy.}
 Errors are measured against the references of the verification study~\citep{CardiffFSIVerification2026}, with the uncertainty stated there: exact solutions (Section~\ref{sec:verification_exact}), the oomph-lib~\citep{Heil2006} solution for the collapsible channel (Section~\ref{sec:robustness}) and the Featflow tables of \citet{Turek2006} for FSI3 (Section~\ref{sec:accuracy_cost}).
+The exact solutions verify the discretisation directly; the two numerical references have their own uncertainty, about $3$--$5\%$ for the FSI3 amplitudes (Section~\ref{sec:fsi3_m}) and an independently converged finite element value for the collapsible-channel trough (Section~\ref{sec:robustness_collapsible}), so agreement with them is agreement to within that uncertainty.
 No new reference values are formed in this paper.
-Where no independent reference exists, the two couplings are compared on the same meshes and time steps.
+Where no independent reference exists, the two couplings are compared on the same meshes and time steps; this shows that they converge to the same solution, not that the solution is accurate, which is assessed by self-convergence under refinement and, for the Hessenthaler flap, against the measurement.
 
 \paragraph{Cost.}
 Timings are taken on exclusive nodes of the MeluXina supercomputer~\citep{MeluXina} (two 64-core AMD EPYC 7H12 processors per node, with eight NUMA domains of 16 cores), each run on a single node with the processes pinned to consecutive cores.
@@ -128,7 +129,7 @@ On the ring, IQN-ILS therefore keeps a zero normal pressure gradient on the inte
 \begin{figure}[htbp]
 	\centering
 	\includegraphics[width=0.85\textwidth]{figures/ringAddedMass-accuracy}
-	\caption{Ring added-mass problem. (a) Error of the wet/dry frequency ratio against the mesh refinement factor at 100 steps per period, quasi-monolithic (QM, filled) and IQN-ILS (open), for the three added-mass levels. (b) Amplitude loss per period against steps per period on the factor-2 mesh, strong level, with the dry ring.}
+	\caption{Ring added-mass problem. (a) Error of the wet/dry frequency ratio against the mesh refinement factor at 100 steps per period, quasi-monolithic (QM, filled) and IQN-ILS (open), for the three added-mass levels. IQN-ILS uses a zero normal interface pressure gradient, the quasi-monolithic coupling the gradient from the normal momentum equation; the quasi-monolithic coupling with a zero gradient is shown in Figure~\ref{fig:ring_pressure_condition}. (b) Amplitude loss per period against steps per period on the factor-2 mesh, strong level, with the dry ring.}
 	\label{fig:ring_accuracy}
 \end{figure}
 % Data: paper-data/ring_monolithic_{mesh,runs}.csv (paper-fsi-verification ring-monolithic, ff150e4); script figures/scripts/ring_accuracy.py.
@@ -162,7 +163,7 @@ On the ring, IQN-ILS therefore keeps a zero normal pressure gradient on the inte
 \end{table}
 
 On the factor-2 mesh every quasi-monolithic step converges in two Newton iterations at every added-mass level and time step; at the strong level it needs 20--22 Krylov iterations per Newton iteration, and a step costs 0.6--0.7 times as much as an IQN-ILS step at every time step (Table~\ref{tab:ring_cost}).
-At its coupling tolerance IQN-ILS leaves a ratio error of $0.03$--$0.13\%$ and an amplitude loss above those of the other two couplings, which agree with each other in both quantities.
+IQN-ILS has a ratio error of $0.03$--$0.13\%$ and an amplitude loss above those of the other two couplings, which agree with each other in both quantities.
 Robin--Neumann reaches the same accuracy as the quasi-monolithic coupling, but its coupling iterations grow with the time step, so that it is 2.5 to 10 times as expensive and, unlike the other two, becomes more expensive per period as the time step grows.
 
 Under mesh refinement at 100 steps per period, the ratio error of the quasi-monolithic coupling falls faster than second order at every added-mass level (observed orders 3.2--3.3 at the strong level, 3.3--4.1 at the moderate level and higher at the weak level), to below $4\times10^{-4}\%$ on the factor-4 mesh (Figure~\ref{fig:ring_accuracy}a), as the shared solid and temporal errors cancel in the ratio.
@@ -171,6 +172,12 @@ The coupling adds no measurable damping.
 At the strong level, the quasi-monolithic amplitude loss per period equals that of the dry ring to within $0.004\%$ of the amplitude at every time step (Figure~\ref{fig:ring_accuracy}b).
 The loss is therefore the BDF2 damping of the ring itself, which falls by a factor of 7--8 per halving of the time step.
 On all three meshes and levels at 100 steps per period, the wet and dry losses differ by at most $0.08\%$ of the amplitude, whereas IQN-ILS adds $0.06$ to $2.1\%$ to the loss.
+
+These differences between the quasi-monolithic and IQN-ILS solutions are not an effect of the coupling algorithm alone: the couplings converge to the solutions of different discrete problems, which differ in the interface pressure condition and in the fluid discretisation (Section~\ref{sec:consistency_partitioned}), whereas the strict coupling test keeps the iterative error well below these differences (Section~\ref{sec:protocol}).
+The quasi-monolithic runs with a zero normal pressure gradient (Section~\ref{sec:interface_comparison}) separate the interface condition.
+With the same zero gradient, the excess loss over the dry ring of IQN-ILS is $8$--$11\%$ smaller than that of the quasi-monolithic coupling on every mesh at the moderate and strong levels ($2.1$, $1.1$ and $0.60\%$ against $2.3$, $1.2$ and $0.65\%$ at the strong level), consistent with the added damping of IQN-ILS coming predominantly from the interface pressure condition.
+The frequency errors do not match in the same way: with a zero gradient the quasi-monolithic ratio error is negative and first order ($-0.11\%$ on the factor-4 mesh at the strong level), that of IQN-ILS positive and nearly second order ($+0.009\%$), so for the frequency the interface condition interacts with the fluid discretisation, here the segregated pressure-correction solver against the coupled residual, and the available runs do not separate the two.
+Robin--Neumann, which uses the same partitioned fluid solver but its Robin interface condition, agrees with the quasi-monolithic coupling in both quantities. The larger error of IQN-ILS on the ring is therefore mainly a property of the partitioned solver with the interface pressure condition available to it on an enclosed domain, not of Dirichlet--Neumann coupling as such.
 % Recorded before the tag (stale, for orientation only; ringAddedMass
 % verification/README.md lines 319-371): 2.00 Newton iterations per step at
 % every level and step; amplitude loss equal to the dry ring's.

@@ -12,13 +12,13 @@
 % Schur factorisation, redundant+LU solid block; from #599, 873a8d0e4).
 % No monolithic driver and no recorded monolithic study (A1 Section 1.9).
 
-A pressure pulse in a fluid-filled elastic tube (Figures~\ref{fig:tube3d_geom_m} and~\ref{fig:tube3d_field}) is the standard three-dimensional test of strongly coupled FSI under strong added mass, with $\rho_s/\rho_f = 1.2$~\citep{kuttler2008fixed, Degroote2009}; its set-up, the partitioned three-level study and the literature references are given in the companion paper~\citep{CardiffFSIVerification2026}.
+A pressure pulse in a fluid-filled elastic tube (Figures~\ref{fig:tube3d_geom_m} and~\ref{fig:tube3d_field}) is the standard three-dimensional test of strongly coupled FSI under strong added mass, with $\rho_s/\rho_f = 1.2$~\citep{kuttler2008fixed, Degroote2009}; its set-up, the partitioned three-level study and the literature references are given in the verification study~\citep{CardiffFSIVerification2026}.
 Here it compares the quasi-monolithic and partitioned couplings in three dimensions and measures how the cost of the method and its preconditioner grows with problem size and process count; as in the preceding subsections, complete solvers are compared, whose discretisations differ as listed in Section~\ref{sec:consistency_partitioned}.
 
 \begin{figure}[htbp]
 	\centering
 	\includegraphics[scale=1]{figures/3dTube-geometry}
-	\caption{Three-dimensional elastic tube: geometry and base mesh (dimensions in mm), and monitoring point A (as in the companion paper~\protect\citep{CardiffFSIVerification2026}).}
+	\caption{Three-dimensional elastic tube: geometry and base mesh (dimensions in mm), and monitoring point A (as in~\protect\citet{CardiffFSIVerification2026}).}
 	\label{fig:tube3d_geom_m}
 \end{figure}
 
@@ -42,7 +42,7 @@ A quarter of the tube is computed with symmetry planes on three geometrically si
 The solid is the geometrically linear velocity solid, and both couplings use BDF2 in the fluid and the solid.
 Both couplings use the same meshes, with conformal fluid and solid interface faces whose points coincide; the quasi-monolithic coupling transfers the interface fields by the direct map and the Robin--Neumann coupling by AMI between the same matching faces.
 The circular wall arcs must be placed identically in the fluid and solid mesh definitions: generating the two sides independently can leave a mismatch of up to about $1\,\mu\mathrm{m}$ between them, which then has to be bridged by interpolation; in preliminary runs such a mismatch changed the displacement and timing quantities by at most $0.13\%$, but the axial pressure wave speed by up to $0.7\%$, increasingly with refinement.
-The partitioned runs use the Robin--Neumann coupling with the settings of the companion paper.
+The partitioned runs use the Robin--Neumann coupling with the settings of the verification study~\citep{CardiffFSIVerification2026}.
 % Data: Mx 5404489 (L1, L2), 5404701 (L3); paper-data/campaign/d/rn-exact on evidence/m-runs-d.
 Newton is converged to a relative residual of $10^{-6}$ with a Krylov tolerance of $10^{-4}$; the Robin--Neumann runs meet displacement, pressure and leakage-flux tolerances of $10^{-6}$, $10^{-5}$ and $10^{-5}$ at every step~\citep{CardiffFSIVerification2026}.
 % Data: QM a421f063d, Mx 5398197 (L1/L2) and 5399576 (L3);
@@ -75,7 +75,7 @@ The peak radial displacement $u_{r,\max}$, the minimum axial displacement $u_{z,
 	\end{tabular}
 \end{table}
 
-The two couplings converge towards each other under refinement: the largest difference in a displacement or timing quantity falls from $1.2\%$ (level 1) to $0.3\%$ (level 2) and $0.13\%$ (level 3), well inside the companion paper's Robin--Neumann discretisation uncertainty.
+The two couplings converge towards each other under refinement: the largest difference in a displacement or timing quantity falls from $1.2\%$ (level 1) to $0.3\%$ (level 2) and $0.13\%$ (level 3), well inside the Robin--Neumann discretisation uncertainty reported in the verification study.
 The quasi-monolithic level-to-level changes have the same character as the partitioned ones ($u_{r,\max}$ and $c_w$ non-monotone, $u_{z,\min}$ and $t_\mathrm{arr}$ converging at low order), so the non-asymptotic behaviour belongs to the problem and the mesh family, not the coupling.
 The axial pressure wave speed is the least converged quantity for both couplings: its difference changes sign without decreasing, but stays below the level-2-to-3 change of either solution ($0.60\%$ for Robin--Neumann, $0.25\%$ for the quasi-monolithic coupling).
 Its sensitivity, and its lack of trend, come from how it is extracted rather than from the flow, which illustrates where care is needed when extracting results from cell-centred fields.

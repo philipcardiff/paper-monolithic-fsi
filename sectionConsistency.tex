@@ -30,7 +30,7 @@ They differ in the fluid and at the interface (Table~\ref{tab:discretisation_dif
 In the fluid, the Newton solver adds the Rhie--Chow stabilisation to the continuity residual and builds the continuity flux from the interpolated velocity that also convects momentum, whereas the pressure-correction solver imposes continuity on the flux corrected by the pressure equation.
 At the interface they differ in the pressure condition, the source of the wall velocity and the fluid mesh motion.
 
-Each coupling is run with the settings for which it was developed and tested: the partitioned couplings use those of the companion paper~\citep{CardiffFSIVerification2026}, so that their results are those reported there, and the quasi-monolithic coupling those of Section~\ref{sec:numerical_methods}.
+Each coupling is run with the settings for which it was developed and tested: the partitioned couplings use those of the verification study~\citep{CardiffFSIVerification2026}, so that their results are those reported there, and the quasi-monolithic coupling those of Section~\ref{sec:numerical_methods}.
 Where a choice is not tied to the coupling, the same choice is made in both: the convection scheme, the gradient scheme and, in this section, the linear interpolation of the velocity in the continuity flux.
 Two choices still differ.
 The interface pressure gradient comes from the normal momentum equation in both couplings, as a cell-centred interface condition that is not specific to the coupling, but in different forms: the quasi-monolithic coupling uses the full gradient of Equation~\eqref{eqn:interface_pressure_gradient}, and the partitioned Dirichlet--Neumann couplings (Aitken, IQN-ILS) its acceleration term only, $\hat{\bb{n}}_f\cdot(\bb{\nabla}p)_f = -\hat{\bb{n}}_f\cdot(\partial\bb{v}/\partial t)_f$, without the viscous terms, which the pressure-correction solver used here does not provide~\citep{solids4foamIssue721}; Robin--Neumann coupling uses its Robin condition.
@@ -86,13 +86,13 @@ Every difference in Table~\ref{tab:discretisation_differences} is a consistent d
 % Driver: verification/Allverify --variants monolithic --levels 1,2,3,4
 % --end-time 300 (A1 Section 1.3).
 
-Steady laminar flow in a channel over a cavity whose floor is a flexible plate~\citep{Juretic2010, Tukovic2018} (Figures~\ref{fig:cavity_geom_m} and~\ref{fig:cavity_field_m}) is the steady internal-flow case of the companion paper, which gives the full set-up and the comparison with published and independent references~\citep{CardiffFSIVerification2026}.
+Steady laminar flow in a channel over a cavity whose floor is a flexible plate~\citep{Juretic2010, Tukovic2018} (Figures~\ref{fig:cavity_geom_m} and~\ref{fig:cavity_field_m}) is the steady internal-flow case of the verification study, which gives the full set-up and the comparison with published and independent references~\citep{CardiffFSIVerification2026}.
 At steady state the time-dependent differences between the couplings vanish, so the comparison isolates the spatial differences of Table~\ref{tab:discretisation_differences}.
 
 \begin{figure}[htbp]
 	\centering
 	\includegraphics[scale=1]{figures/cavityFlexibleBottom-geometry}
-	\caption{Channel flow over a cavity with a flexible bottom: geometry, boundary conditions and monitoring point A (as in the companion paper~\protect\citep{CardiffFSIVerification2026}).}
+	\caption{Channel flow over a cavity with a flexible bottom: geometry, boundary conditions and monitoring point A (as in~\protect\citet{CardiffFSIVerification2026}).}
 	\label{fig:cavity_geom_m}
 \end{figure}
 
@@ -112,9 +112,9 @@ Point A is the midpoint of the top surface of the plate, at $x = 4H$ on the inte
 % Checked 31 Oct 2026: solidPointDisplacement point (4 0 0.5) in the a421 run files; solid block y in [-0.4, 0], so y = 0 is the top surface (solids4foam PR #584).
 
 The steady state is reached by stepping in pseudo-time after the inlet velocity has been ramped up over the first $20\,\mathrm{s}$; the steady state does not depend on the time integration, and both couplings use the Euler scheme in the fluid.
-In both, the solid momentum equation contains a velocity-proportional damping term, $\rho_s c_d \bb{v}$ with $c_d = 0.1\,\mathrm{s^{-1}}$, as in the companion paper, which accelerates the approach to the steady state without changing it.
+In both, the solid momentum equation contains a velocity-proportional damping term, $\rho_s c_d \bb{v}$ with $c_d = 0.1\,\mathrm{s^{-1}}$, as in the verification study, which accelerates the approach to the steady state without changing it.
 The quasi-monolithic coupling uses BDF2 in the solid and $\Delta t = 0.5\,\mathrm{s}$ on every level, to $t = 300\,\mathrm{s}$.
-The partitioned coupling is Aitken-accelerated Dirichlet--Neumann iteration, as in the companion paper, with the Euler scheme in the solid, run to $t = 200\,\mathrm{s}$ with the steps of the companion paper, halved with each level: $\Delta t = 0.5$, $0.25$, $0.125$ and $0.0625\,\mathrm{s}$ on levels 1--4.
+The partitioned coupling is Aitken-accelerated Dirichlet--Neumann iteration with the Euler scheme in the solid, as in the verification study, run to $t = 200\,\mathrm{s}$ with the time steps used in that study, halved with each level: $\Delta t = 0.5$, $0.25$, $0.125$ and $0.0625\,\mathrm{s}$ on levels 1--4.
 The smaller steps are needed on the finest level: at $\Delta t = 0.5\,\mathrm{s}$ the partitioned coupling diverges on level 4, and there the pressure-correction fluid solver alone diverges at $\Delta t \geq 0.125\,\mathrm{s}$ (mean Courant number 8).
 % Source: solids4foam feature-petsc-snes-quasi-monolithic tutorials/fluidSolidInteraction/cavityFlexibleBottom/verification/README.md
 % lines 64-70 (level 4 diverges at 0.5 with Aitken and IQN-ILS), 137-139 (level 3 converges at 0.25), 303-307 (fluid-only start-up).
@@ -161,7 +161,7 @@ If the quasi-monolithic coupling uses the skewness-corrected interpolation in th
 The quasi-monolithic coupling needs 1.6--1.7 Newton iterations per step at $\Delta t = 0.5\,\mathrm{s}$ on every level, and Aitken 4.2--5.0 coupling iterations per step at its smaller steps.
 Both reach the steady state at about the same pseudo-time: $u_y$(A) is within $10^{-4}$ of its final value after $167\,\mathrm{s}$ with the quasi-monolithic coupling and after $155$--$174\,\mathrm{s}$ with Aitken, so the different solid time integration and time steps change the time to steady state little.
 Even so, the quasi-monolithic coupling costs 1.6 to 2.9 times as much as Aitken to reach the steady state, the ratio falling with refinement as Aitken's time step falls: a quasi-monolithic step, whose Newton iterations need 25--89 Krylov iterations on average, costs 2.7 to 13 times as much as an Aitken step.
-Aitken is used here because it is the partitioned coupling of the companion paper for this case.
+Aitken is used here because it is the partitioned coupling used for this case in the verification study.
 IQN-ILS or Robin--Neumann coupling would probably need fewer coupling iterations per step and so cost less, but would converge to the same partitioned solution, to within the coupling tolerance.
 
 %%--------------------------------------------------------------------------------------------------------------------%%

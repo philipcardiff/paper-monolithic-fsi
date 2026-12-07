@@ -16,7 +16,7 @@ This section verifies the method against two exact solutions, uses them to exami
 	\centering
 	\footnotesize
 	\setlength{\tabcolsep}{4pt}
-	\caption{Cases, the questions they address and their references. References: oomph-lib~\protect\citep{Heil2006} and Featflow~\protect\citep{Turek2006}; partitioned (same meshes): no independent reference; the quasi-monolithic and partitioned solutions on the same meshes are compared, which tests consistency, not accuracy. Full set-ups and the provenance of the references are given in the companion verification paper~\protect\citep{CardiffFSIVerification2026}.}
+	\caption{Cases, the questions they address and their references. References: oomph-lib~\protect\citep{Heil2006} and Featflow~\protect\citep{Turek2006}; partitioned (same meshes): no independent reference; the quasi-monolithic and partitioned solutions on the same meshes are compared, which tests consistency, not accuracy. Full set-ups and the provenance of the references are given in the verification study~\protect\citep{CardiffFSIVerification2026}.}
 	\label{tab:case_overview}
 	\begin{tabular}{llll}
 		\toprule
@@ -44,16 +44,16 @@ This section verifies the method against two exact solutions, uses them to exami
 The results in this paper were computed with development versions of solids4foam, to be released as \tbd{release tag}, built with OpenFOAM v2512, PETSc 3.22 or 3.24 and HYPRE~\citep{hypre}; in every comparison except the Hessenthaler flap (Section~\ref{sec:hessenthaler_m}) both couplings use the same version, and the version of each run is recorded with its data (see Provenance below).
 The differences between these versions that affect the quasi-monolithic method are stated where they apply (the interface displacement transfer and the assembly of the mesh-motion pseudo-solid, Section~\ref{sec:fluid_mesh_motion} and Table~\ref{tab:mesh_motion_settings}).
 % Source: provenance.json of the 6b runs (Mx 5402592).
-The quasi-monolithic coupling is compared with the partitioned Dirichlet--Neumann coupling accelerated by Aitken relaxation or IQN-ILS and with Robin--Neumann coupling~\citep{Tukovic2018b}, with the partitioned schemes and settings of the companion paper~\citep{CardiffFSIVerification2026} for each case.
+The quasi-monolithic coupling is compared with the partitioned Dirichlet--Neumann coupling accelerated by Aitken relaxation or IQN-ILS and with Robin--Neumann coupling~\citep{Tukovic2018b}, with the partitioned schemes and settings of \citet{CardiffFSIVerification2026} for each case.
 
 \paragraph{Control of iterative error.}
 The Newton iterations of the quasi-monolithic coupling stop when either the relative nonlinear residual or the relative Newton step falls below its tolerance, both fixed for each case before the runs (Table~\ref{tab:solver_settings} in Appendix~\ref{app:settings}).
 Their iterative error is measured by repeating selected runs with both tolerances reduced a hundredfold.
-The partitioned runs use the strict coupling convergence test of the companion paper, which requires every interface residual measure to be below the tolerance, chosen so that their iterative error is no larger than that of the quasi-monolithic runs; the exception is IQN-ILS on the elastic half-cylinder (Section~\ref{sec:blob_m}), which uses the solver's default test on the smaller of the two measures.
+The partitioned runs use the strict coupling convergence test of the verification study~\citep{CardiffFSIVerification2026}, which requires every interface residual measure to be below the tolerance, chosen so that their iterative error is no larger than that of the quasi-monolithic runs; the exception is IQN-ILS on the elastic half-cylinder (Section~\ref{sec:blob_m}), which uses the solver's default test on the smaller of the two measures.
 The residual definitions differ, so equal tolerances do not imply equal iterative error; the repeated runs bound the iterative error of each coupling below the differences reported, except at the smallest time steps of the half-cylinder study, where it is stated (Section~\ref{sec:blob_m}).
 
 \paragraph{Accuracy.}
-Errors are measured against the references of the companion paper, with the uncertainty stated there: exact solutions (Section~\ref{sec:verification_exact}), the oomph-lib~\citep{Heil2006} solution for the collapsible channel (Section~\ref{sec:robustness}) and the Featflow tables of \citet{Turek2006} for FSI3 (Section~\ref{sec:accuracy_cost}).
+Errors are measured against the references of the verification study~\citep{CardiffFSIVerification2026}, with the uncertainty stated there: exact solutions (Section~\ref{sec:verification_exact}), the oomph-lib~\citep{Heil2006} solution for the collapsible channel (Section~\ref{sec:robustness}) and the Featflow tables of \citet{Turek2006} for FSI3 (Section~\ref{sec:accuracy_cost}).
 No new reference values are formed in this paper.
 Where no independent reference exists, the two couplings are compared on the same meshes and time steps.
 
@@ -203,10 +203,10 @@ Figure~\ref{fig:womersley_field_m} shows the axial velocity and the wall displac
 % Field image: mafinal4-wom-qm-m2-n200, t = 300 s (only saved time); figures/scripts/paraview/wom_field.py.
 
 \paragraph{Set-up.}
-The tube of the companion paper is used unchanged ($h/R = 0.1$, $L/R = 15$, Womersley number $5.01$, $\rho_s h/(\rho_f R) = 0.1$), with exact travelling-wave data at both ends and exact initial fields, on a structured axisymmetric wedge mesh generated with \texttt{blockMesh}.
+The tube of the verification study~\citep{CardiffFSIVerification2026} is used unchanged ($h/R = 0.1$, $L/R = 15$, Womersley number $5.01$, $\rho_s h/(\rho_f R) = 0.1$), with exact travelling-wave data at both ends and exact initial fields, on a structured axisymmetric wedge mesh generated with \texttt{blockMesh}.
 Meshes are refined by factors 1, 2 and 4 at 200 steps per period, and 50 to 400 steps per period are used on the factor-2 mesh.
 First Fourier coefficients over periods 5--6 are compared with the exact solution; the fluid and the solid both use BDF2, and the Newton tolerances are tightened to $10^{-8}$ (Krylov $10^{-6}$) so that the iterative error is negligible.
-The partitioned runs of the companion paper need a flux-consistent treatment of the tube ends to recover second order in time; the quasi-monolithic runs reach it without one (Table~\ref{tab:womersley_m}).
+The partitioned runs of that study need a flux-consistent treatment of the tube ends to recover second order in time; the quasi-monolithic runs reach it without one (Table~\ref{tab:womersley_m}).
 
 \paragraph{Measured.}
 We measure the errors and observed orders in space and time of the quantities in Table~\ref{tab:womersley_m}, together with the Newton and Krylov iterations of the quasi-monolithic coupling and the coupling iterations of the partitioned couplings.
@@ -242,7 +242,7 @@ The differences between the quasi-monolithic and partitioned solutions are discu
 
 Every quantity converges at second order in time (Table~\ref{tab:womersley_m}), and the flow rate, the wall displacement amplitude, the wave speed and the pressure at second order in space (the velocity profile, at a tenfold reduced amplitude, at 1.78), with every quasi-monolithic step converging in two Newton iterations and 23--28 Krylov iterations per Newton iteration; the partitioned runs need 15--16 (IQN-ILS) and 11--18 (Robin--Neumann) coupling iterations per step at the strict test.
 The wall displacement phase and the attenuation are the exceptions: their errors fall only from $2.4$ to $1.2\times10^{-3}\,\mathrm{rad}$ and from $0.23\%$ to $0.19\%$ between the factor-1 and factor-4 meshes, and about $1.2\times10^{-3}\,\mathrm{rad}$ and $0.15\%$ remain on the factor-2 mesh when the time step is extrapolated to zero.
-Robin--Neumann shows the same phase and attenuation to within $5\times10^{-5}\,\mathrm{rad}$ and $3\times10^{-4}$ (Section~\ref{sec:womersley_consistency}), so this error is common to both couplings, not caused by the coupling; the partitioned study of the companion paper finds the same wall-phase order (1.40) and the same attenuation error ($-2\times10^{-3}$ on every mesh and time step), the latter at the accuracy limit of the linear reference theory~\citep{CardiffFSIVerification2026}.
+Robin--Neumann shows the same phase and attenuation to within $5\times10^{-5}\,\mathrm{rad}$ and $3\times10^{-4}$ (Section~\ref{sec:womersley_consistency}), so this error is common to both couplings, not caused by the coupling; the partitioned study of \citet{CardiffFSIVerification2026} finds the same wall-phase order (1.40) and the same attenuation error ($-2\times10^{-3}$ on every mesh and time step), the latter at the accuracy limit of the linear reference theory.
 With all amplitudes reduced tenfold, both errors fall to less than half on the factor-4 mesh at 200 steps per period, to $4.9\times10^{-4}\,\mathrm{rad}$ and $0.10\%$; this amplitude dependence is expected of a limit of the linear reference.
 These runs were not timed under the protocol of Section~\ref{sec:protocol}, so their times are not reported.
 

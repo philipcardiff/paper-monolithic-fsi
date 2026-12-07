@@ -40,7 +40,7 @@ The flag meshes are uniform block-structured meshes of $430\times24$, $608\times
 The time steps are $2\times10^{-4}$, $1.41\times10^{-4}$ and $10^{-4}\,\mathrm{s}$, with BDF2 in both regions.
 The flow develops for $2\,\mathrm{s}$ around a fixed flag, after which the coupled problem is run to $t = 6\,\mathrm{s}$.
 The flag is computed with the geometrically nonlinear velocity solid (quasi-monolithic) and with the geometrically nonlinear displacement solid under IQN-ILS (partitioned).
-The partitioned runs are the set-up shared with the companion paper~\citep{CardiffFSIVerification2026}, run once for both papers: IQN-ILS with the modes of the five previous steps, the strict convergence test of Section~\ref{sec:protocol} with a tolerance of $10^{-6}$ on every residual measure, absolute fluid solver tolerances of $10^{-9}$, and the interface pressure gradient from the acceleration term of the normal momentum equation (Section~\ref{sec:consistency_partitioned}).
+The partitioned runs use the set-up of the verification study~\citep{CardiffFSIVerification2026}, and the same runs are reported there: IQN-ILS with the modes of the five previous steps, the strict convergence test of Section~\ref{sec:protocol} with a tolerance of $10^{-6}$ on every residual measure, absolute fluid solver tolerances of $10^{-9}$, and the interface pressure gradient from the acceleration term of the normal momentum equation (Section~\ref{sec:consistency_partitioned}).
 % Shared runs: paper-data/fsi3_shared_iqn.csv (solids4foam 9e6d1bfb2; levels 1-2 UCD Sonic, level 3 MeluXina).
 The quasi-monolithic solid uses the stabilisation of Equation~\eqref{eqn:rhie_chow_s} with $\alpha_d = 0.5$ (Table~\ref{tab:solver_settings}).
 The stabilisation vanishes at the design order of the discretisation, so its effect decreases with refinement, but it is noticeable on the level-1 flag: with the jump form of the stabilisation (Section~\ref{sec:discrete_coupled_residual}) and a factor of $0.1$, the lift-amplitude error is $4.0\%$ instead of $6.35\%$, and the errors of the other quantities in Table~\ref{tab:fsi3_m} change by $0.01$--$0.94\%$ of the reference values.
@@ -53,8 +53,8 @@ For both couplings the fluid mesh is moved by the linear elastic pseudo-solid as
 Three further quasi-monolithic runs check the level-2 result: time steps of $10^{-4}$ and $2\times10^{-4}\,\mathrm{s}$, and a flag mesh refined twice in each direction.
 
 \paragraph{Measured.}
-The mean and amplitude of $u_x$(A), the amplitude and frequency of $u_y$(A), and the mean and amplitude of the drag and lift on the cylinder and flag are evaluated as in the benchmark and the companion paper~\citep{Turek2006, CardiffFSIVerification2026}: the mean and amplitude are half the sum and half the difference of the maximum and minimum over the last full period of the flag motion, and the frequency is averaged over the full periods of the closing second ($t = 5$--$6\,\mathrm{s}$, about five periods); the amplitudes of the last two periods agree with those of the two before to within $0.07\%$ in every run.
-The reference values, as in the companion paper, are not the summary values of~\citet{Turek2006}, which differ from them noticeably (for example a drag amplitude of $22.66$ against $27.74\,\mathrm{N/m}$), but the Featflow values tabulated by the benchmark authors for level 4 with $\Delta t = 2.5\times10^{-4}\,\mathrm{s}$, the discretisation of their published reference time history.
+The mean and amplitude of $u_x$(A), the amplitude and frequency of $u_y$(A), and the mean and amplitude of the drag and lift on the cylinder and flag are evaluated as in the benchmark and the verification study~\citep{Turek2006, CardiffFSIVerification2026}: the mean and amplitude are half the sum and half the difference of the maximum and minimum over the last full period of the flag motion, and the frequency is averaged over the full periods of the closing second ($t = 5$--$6\,\mathrm{s}$, about five periods); the amplitudes of the last two periods agree with those of the two before to within $0.07\%$ in every run.
+The reference values, as in the verification study, are not the summary values of~\citet{Turek2006}, which differ from them noticeably (for example a drag amplitude of $22.66$ against $27.74\,\mathrm{N/m}$), but the Featflow values tabulated by the benchmark authors for level 4 with $\Delta t = 2.5\times10^{-4}\,\mathrm{s}$, the discretisation of their published reference time history.
 Applying the extraction above to that history reproduces the tabulated displacement statistics, mean drag and lift amplitude to within $0.7\%$, the frequencies to within $0.3\%$ and the drag amplitude to within $1.1\%$, which validates the extraction for the quantities compared.
 The cost follows the timing protocol of Section~\ref{sec:protocol}: each run is restarted from its state at $t = 5\,\mathrm{s}$ alone on an exclusive MeluXina node with its production number of processes, the first 50 steps are discarded, and the elapsed time of the next flag period ($0.183\,\mathrm{s}$) gives the cost in core-hours per simulated second, the median of three repeats.
 The repeats agree within $4\%$, except for IQN-ILS on level 3 ($10\%$) and one repeat of each coupling on level 2, which ran $16$ and $21\%$ slower than the median.
@@ -67,7 +67,7 @@ The shared set-up is slower per step, mainly because of its tighter fluid tolera
 	\centering
 	\footnotesize
 	\setlength{\tabcolsep}{3pt}
-	\caption{Turek--Hron FSI3: relative errors (\%) against the Featflow level-4 values over $t = 5$--$6\,\mathrm{s}$, iterations per step (Newton iterations, quasi-monolithic; coupling iterations, IQN-ILS) and cost (core-hours per simulated second, timing protocol of Section~\ref{sec:protocol}). QM: quasi-monolithic. IQN-ILS: the set-up shared with the companion paper, on $24$, $32$ and $128$ processes; ${}^{\dagger}$cost of the earlier IQN-ILS set-up on 16, 24 and 64 processes (see text).}
+	\caption{Turek--Hron FSI3: relative errors (\%) against the Featflow level-4 values over $t = 5$--$6\,\mathrm{s}$, iterations per step (Newton iterations, quasi-monolithic; coupling iterations, IQN-ILS) and cost (core-hours per simulated second, timing protocol of Section~\ref{sec:protocol}). QM: quasi-monolithic. IQN-ILS: the set-up of the verification study, on $24$, $32$ and $128$ processes; ${}^{\dagger}$cost of the earlier IQN-ILS set-up on 16, 24 and 64 processes (see text).}
 	\label{tab:fsi3_m}
 	\begin{tabular}{llrrrrrrrrr}
 		\toprule
@@ -91,7 +91,7 @@ The shared set-up is slower per step, mainly because of its tighter fluid tolera
 \end{figure}
 
 \paragraph{Accuracy.}
-At every level both couplings are within the acceptance tolerances of the companion paper (Table~\ref{tab:fsi3_m}): the displacement errors are below $3\%$, the frequency and mean-drag errors at most $0.3\%$, and the drag-amplitude errors below $2.5\%$, all inside the uncertainty of the reference.
+At every level both couplings are within the acceptance tolerances of the verification study (Table~\ref{tab:fsi3_m}): the displacement errors are below $3\%$, the frequency and mean-drag errors at most $0.3\%$, and the drag-amplitude errors below $2.5\%$, all inside the uncertainty of the reference.
 The lift amplitude has the largest error, $6.4\%$ on level 1, above the uncertainty of the reference, and $2.9$--$3.4\%$ on level 3; it falls under refinement at an observed order of about $1.3$ with both couplings, and refining the flag mesh of level 2 twice in each direction lowers it from $4.3$ to $2.5\%$ (the drag-amplitude error from $1.8$ to $1.1\%$, with the $u_y$ amplitude unchanged to $0.05\%$), so the solid mesh accounts for most of the remaining lift error; a high-order reconstruction of the flag lowers the level-1 lift-amplitude error to $1.8\%$ on the same flag mesh, and to $2.4\%$ on a flag mesh with a sixteenth of its cells (Appendix~\ref{app:high_order_solid}).
 Reducing or increasing the time step on level 2 by a factor of $\sqrt{2}$ changes every quantity by less than $0.05\%$.
 On the same mesh the two couplings differ, relative to the quasi-monolithic value, by $0.01$--$0.45\%$ in the frequency, the mean drag and the $u_y$ and lift amplitudes, and by $0.02$--$0.97\%$ in the $u_x$ statistics and the drag amplitude.
@@ -141,12 +141,12 @@ Faster solution of the coupled fluid block is therefore the most promising route
 % Gurugubelli (2014) temporal-accuracy case (A1 Section 1.14).
 
 \citet{Liu2014} proposed an elastic half-cylinder attached to the floor of a highly viscous channel flow (Figure~\ref{fig:blob_geom_m}) to measure the temporal order of their quasi-monolithic finite element formulation, on which the present method is based~\citep{JaimanJoshi2022}.
-Repeating their temporal study with the present cell-centred finite volume formulation is therefore the most direct comparison with the finite element method; the companion paper uses the case only for partitioned self-convergence~\citep{CardiffFSIVerification2026}.
+Repeating their temporal study with the present cell-centred finite volume formulation is therefore the most direct comparison with the finite element method; the verification study uses the case only for partitioned self-convergence~\citep{CardiffFSIVerification2026}.
 
 \begin{figure}[htbp]
 	\centering
 	\includegraphics[scale=1]{figures/blobInTreacle-geometry}
-	\caption{Elastic half-cylinder in a viscous channel flow: geometry (in m), boundary conditions and top point A; the mesh drawn is finer than the factor-1 mesh (as in the companion paper~\protect\citep{CardiffFSIVerification2026}).}
+	\caption{Elastic half-cylinder in a viscous channel flow: geometry (in m), boundary conditions and top point A; the mesh drawn is finer than the factor-1 mesh (as in~\protect\citet{CardiffFSIVerification2026}).}
 	\label{fig:blob_geom_m}
 \end{figure}
 % Figure checked against the blobInTreacle README and blockMeshDict at a421f063d:
@@ -156,14 +156,14 @@ Repeating their temporal study with the present cell-centred finite volume formu
 An elastic half-cylinder of radius $0.5\,\mathrm{m}$ ($\lambda_s = 500\,\mathrm{Pa}$, $\mu_s = 50\,\mathrm{Pa}$, $\rho_s = 1\,\mathrm{kg/m^3}$) is immersed in a fluid of the same density and kinematic viscosity $1\,\mathrm{m^2/s}$, so that $Re = U_\mathrm{max} D/\nu_F \approx 1$, with the peak inlet velocity $U_\mathrm{max} = 1.125\,\mathrm{m/s}$ and the half-cylinder diameter $D = 1\,\mathrm{m}$, and the added mass is strong.
 A parabolic inlet velocity is ramped up over $2\,\mathrm{s}$, after which the flow becomes steady.
 \citet{Liu2014} use a small-strain linear elastic solid, but the top of the half-cylinder moves by more than a quarter of its radius, and a small-strain solid integrates the fluid traction over its undeformed surface, so that it receives about $12\%$ less force than the fluid exerts~\citep{CardiffFSIVerification2026}.
-As in the companion paper, the solid is therefore finite strain, with the compressible neo-Hookean strain energy $\Psi = \tfrac{\mu_s}{2}(\bar{I}_1 - 3) + \tfrac{K_s}{4}(J^2 - 1 - 2\ln J)$, $K_s = \lambda_s + \tfrac{2}{3}\mu_s$, which reduces to Liu et al.'s model for small strains: the geometrically nonlinear velocity solid (quasi-monolithic) and the total Lagrangian displacement solid (partitioned).
+As in the verification study, the solid is therefore finite strain, with the compressible neo-Hookean strain energy $\Psi = \tfrac{\mu_s}{2}(\bar{I}_1 - 3) + \tfrac{K_s}{4}(J^2 - 1 - 2\ln J)$, $K_s = \lambda_s + \tfrac{2}{3}\mu_s$, which reduces to Liu et al.'s model for small strains: the geometrically nonlinear velocity solid (quasi-monolithic) and the total Lagrangian displacement solid (partitioned).
 Both regions use BDF2 in time.
 % The quasi-monolithic variant uses backward for the fluid and the solid since
 % solids4foam 6dc42799b (Euler for the fluid before, e.g. at 257b2e564).
 
 \paragraph{Measured.}
 The fluid and solid meshes are block structured, with matching interface faces.
-The temporal study follows~\citet{Liu2014} and the partitioned study of the companion paper: on the coarsest mesh (factor 1; 480 fluid and 120 solid cells), $\Delta t = 0.25$ to $0.015625\,\mathrm{s}$, halved each time, to $t = 1\,\mathrm{s}$, monitoring the self-convergence of the top-point displacement $u_x$(A) and the interface position.
+The temporal study follows~\citet{Liu2014} and the partitioned study of \citet{CardiffFSIVerification2026}: on the coarsest mesh (factor 1; 480 fluid and 120 solid cells), $\Delta t = 0.25$ to $0.015625\,\mathrm{s}$, halved each time, to $t = 1\,\mathrm{s}$, monitoring the self-convergence of the top-point displacement $u_x$(A) and the interface position.
 The quasi-monolithic coupling uses Newton tolerances of $10^{-8}$ and a Krylov tolerance of $10^{-6}$, so that its iterative error lies below the smallest change; IQN-ILS uses a tolerance of $10^{-6}$ on the smaller of its two interface residual measures, the default test of the solver rather than the strict test of Section~\ref{sec:protocol}, without reusing the modes of earlier time steps, and a zero normal gradient of the interface pressure.
 The mesh study computes the steady $u_x$(A) on mesh factors 1, 2 and 4 ($\Delta t = 0.01$, $0.01$ and $0.005\,\mathrm{s}$) with the default tolerances of Table~\ref{tab:solver_settings} (quasi-monolithic) and the same coupling test as the temporal study (IQN-ILS) to $t = 3\,\mathrm{s}$, by which time it varies by less than $2\times10^{-4}$ of its value over the last $0.5\,\mathrm{s}$.
 The temporal study of both couplings is timed serially under the protocol of Section~\ref{sec:protocol}, over each whole run excluding its first step; the mesh-study runs share one node, so their times are indicative.
@@ -231,6 +231,6 @@ At steady state (Figure~\ref{fig:blob_field}) the flow accelerates over the half
 Both couplings converge at close to second order in space (Table~\ref{tab:blob_mesh}); their difference changes sign between factors 1 and 2 and falls to $0.05\%$ on factor 4 and to $0.02\%$ after extrapolation, so they converge to the same solution.
 With the acceleration-term pressure gradient the steady IQN-ILS values change by less than $0.06\%$ (factor 1) and $0.002\%$ (factors 2 and 4).
 The quasi-monolithic coupling needs 2.0, 2.1 and 2.7 Newton iterations per step on the three meshes, with 24, 38 and 65 Krylov iterations per Newton iteration, whereas IQN-ILS needs 9.1, 10.3 and 12.2 coupling iterations per step (at most 14, 16 and 18), so that the quasi-monolithic runs are two to four times faster.
-In both studies IQN-ILS uses the settings of the companion paper, which do not reuse the modes of earlier time steps; reusing them generally reduces the number of coupling iterations, so the cost ratios hold for these settings.
+In both studies IQN-ILS uses the settings of the verification study, which do not reuse the modes of earlier time steps; reusing them generally reduces the number of coupling iterations, so the cost ratios hold for these settings.
 
 \input{sectionHessenthaler}

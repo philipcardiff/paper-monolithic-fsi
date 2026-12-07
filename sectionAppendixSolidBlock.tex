@@ -13,7 +13,7 @@ For a bending mode the eigenvalue of $\tilde{\bb{J}}_{ss}^{-1}\bb{J}_{ss}$, with
 \lambda_K \sim \frac{h^2}{\ell^2},
 \label{eqn:solid_block_eigenvalue}
 \end{equation}
-for a mode of wavelength $\ell$, where $\lambda_K$ is the ratio of its elastic to its Laplacian energy and $\Pi$ that of its inertia to its Laplacian stiffness over one time step.
+for a mode of wavelength $\ell$, where $\lambda_K$ is the ratio of its elastic to its Laplacian energy and $\Pi$ that of its inertia to its Laplacian stiffness over one time step; the estimate gives trends and orders of magnitude, not bounds.
 The small eigenvalues are thus lifted towards one when the inertia dominates and fall towards $\lambda_K$ when the stiffness dominates, i.e.\ for thin, stiff walls and large time steps.
 Figure~\ref{fig:solid_block_spectrum} shows them for the collapsible-channel wall of Section~\ref{sec:robustness_collapsible} on an $80\times8$ solid mesh, with $\bb{J}_{ss}$ obtained from the matrix-free operator: the smallest is $2.9\times10^{-4}$ for the wall of the paper ($L/h = 200$); it decreases with the thickness and when the modulus or the time step is increased, towards about $1.2\times10^{-4}$, and the corresponding modes are bending modes.
 An independent finite-element computation of the same generalised eigenvalue problem, for a clamped plane-strain strip with the parameters of this wall (biquadratic elements, consistent tangent by automatic differentiation in FEniCSx~\citep{Baratta2023}), confirms the mechanism: the smallest eigenvalue, $1.6\times10^{-4}$ for $L/h = 200$, is independent of the mesh, falls with the slenderness, the modulus and the time step as above, and belongs to a bending mode, and an exact solve with the Jacobian itself makes every eigenvalue one.

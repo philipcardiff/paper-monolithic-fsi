@@ -1,0 +1,21 @@
+# coloured finite-difference solid block, from the log of every archived run of the committed option
+# (the runs of runs.csv with the committed option); check = |J v - D_h R v|/|D_h R v|
+run,solver_commit,cores,colours,nonzeros,directional_check,builds
+E0_collapsible/L1_fdss_left,bceb6df0,1,43,29776,1.9885501e-08,96
+E11_hessenthaler/swing_fd,bceb6df0,6,150,1231164,4.4565037e-08,2
+E11_hessenthaler/swing_fd_adaptive,0f554fd5,6,150,1231164,4.441231e-08,3
+E12_reuse/L1_fd_lag1000000,bceb6df0,1,43,29776,1.9885501e-08,2
+E14_scaling/bal_fd_left,bceb6df0,1,43,29776,1.9885501e-08,2
+E16_head/L1_fd,bceb6df0,1,43,29776,1.9885501e-08,2
+E16_head/L2_fd_adaptive_t0p75,bceb6df0,1,44,240336,4.287813e-08,3
+E16_head/L2_fd_t0p75,bceb6df0,1,44,240336,4.287813e-08,2
+E16_head/fsi3_fd,bceb6df0,1,39,6416,3.13204e-08,1
+E16_head/reg_rho0_fd,bceb6df0,1,43,29776,1.9885501e-08,2
+E16_head/reg_rho10_fd,bceb6df0,1,43,29776,1.9885501e-08,2
+E16_head/reg_rho1_dt003125_fd,bceb6df0,1,43,29776,3.0163622e-08,2
+E16_head/tube_auto,bceb6df0,1,126,1191744,7.04877e-10,2
+E16_head/tube_fd,bceb6df0,1,126,1191744,3.03972e-16,2
+E6_regimes/rho0_dt00625_fdss,bceb6df0,1,43,29776,1.9885501e-08,96
+E6_regimes/rho10_dt00625_fdss,bceb6df0,1,43,29776,1.9885501e-08,96
+E6_regimes/rho1_dt003125_fdss,bceb6df0,1,43,29776,3.0163622e-08,192
+E7_reproduction/L2_fdss_t0p75,bceb6df0,1,44,240336,4.287813e-08,360

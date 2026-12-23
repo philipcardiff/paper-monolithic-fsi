@@ -65,7 +65,7 @@ Every difference in Table~\ref{tab:discretisation_differences} is a consistent d
 		\addlinespace
 		Solid time integration & BDF2 on velocity & BDF2 on displacement (pulsatile tube); Euler (cavity) & none with BDF2 in both (tube); none at steady state (cavity) \\
 		\addlinespace
-		Convergence test & Newton residual and step tolerances & coupling tolerance, strict test (Section~\ref{sec:protocol}) & iterative; kept below the discretisation differences \\
+		Convergence test & Newton tolerance on each residual block & coupling tolerance, strict test (Section~\ref{sec:protocol}) & iterative; kept below the discretisation differences \\
 		\bottomrule
 	\end{tabular}
 \end{table}

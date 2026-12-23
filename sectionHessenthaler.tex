@@ -127,10 +127,10 @@ The linear solver settings of the quasi-monolithic coupling were not optimised f
 Level 2 lies close to the break-even point, and level 1, with two Newton iterations per step, on the side of IQN-ILS: although the fluid is denser than the solid ($\rho_F/\rho_S = 1.10$), the flap moves slowly and settles to a nearly steady state, so the interface accelerations are small and IQN-ILS, reusing the modes of the previous steps, needs few coupling iterations, while the quasi-monolithic coupling needs one or two Newton iterations per step on every mesh.
 The Jacobian of the solid residual as the solid block (Section~\ref{sec:solid_block}) was tested separately on the flap, with a coarse fluid mesh ($2.3\times10^{5}$ cells), six processes, the settings of Table~\ref{tab:solver_settings} and a zero-gradient outlet velocity, as the inflow--outflow condition used with that mesh depends on the flux of the previous residual evaluation and is not suited to the matrix-free Newton operator.
 Over the first $0.68\,\mathrm{s}$, in which the flap swings to a tip deflection of $9\,\mathrm{mm}$, it reduces the Krylov iterations per Newton iteration from 63 to 37, at three Newton iterations per step, and the run time (single runs, outside the timing protocol of Section~\ref{sec:protocol}) by about a quarter, with tip displacements within $10^{-10}\,\mathrm{m}$ of those of the compact block; the flap ($L/h \approx 33$) is far less slender than the collapsible-channel wall, and its block, built at the first two steps, was not rebuilt in this window.
-% PROPOSED (issue #133, paper build bceb6df05): every run of this test (compact block, block built once, adaptive; and the
-% compact block with the scaled-norm Newton test) stops at t = 0.686-0.690 s, where Newton diverges at the largest transient of the swing (the runs of the earlier
-% build passed this instant with two Newton iterations and stopped at 0.782 s on a negative Rhie-Chow coefficient);
-% hence the window t <= 0.68 s. Philip: keep this window, or rerun the test with a line search / smaller step?
+The window ends there because, on the solids4foam version used for this paper, every run of this test, with either solid block, stops shortly afterwards, at $t = 0.686$--$0.690\,\mathrm{s}$, when the Newton iteration fails to converge.
+% Stop of the swing (issue #133, PR #134): compact block, block built once, adaptive rebuild and the compact block with the
+% scaled-norm test all stop at t = 0.686-0.690 s on bceb6df05 (earlier build 1912265c: 0.784 s, negative Rhie-Chow
+% coefficient); cause under investigation by Philip's team (#860 wall-normal gradient / sharp-edge filter).
 % Solid-block test: paper-data/solid_block (claims.csv H1, H2; runs E11_hessenthaler/swing_*, t <= 0.68 s).
 % paper-data/hessenthaler/timing.csv: QM rF0 MeluXina job 5457349 (14 Nov 2026, production
 % decomposition); all other rows jobs 5478003-07 (20 Nov 2026), restarted at t = 45 with

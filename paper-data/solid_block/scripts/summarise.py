@@ -144,6 +144,29 @@ claim("S7", SC, "at the cost of 1-1.2 more Newton iterations per step",
 
 RUNS, STEPS, HIST, BN, FD = _DEFAULT
 
+# ---------------------------------------------------------------- per-block Newton test (sectionNumericalModel, last
+# sentences of System scaling): the default runs of the same set-ups (Philip's decision 1 on PR #134)
+SP = "sectionNumericalModel.tex, System scaling (per-block test)"
+rp, rb, rf = reductions(P), reductions(B), reductions(BF)
+claim("P1", SP, "reduces the solid residual in every step by at least 1e5 with either scaling",
+      f"paper scaling, compact block: min {min(rp):.3g}, median {st.median(rp):.3g}; forces (forceBalanced), compact: min {min(rb):.3g}, "
+      f"median {st.median(rb):.3g}; forces, FD block: min {min(rf):.3g} ({len(rp)}, {len(rb)}, {len(rf)} steps)",
+      "per step: solid norm at Newton iteration 0 / at the last Newton iteration (per-block test, default of bceb6df05)", f"{P}, {B}, {BF}")
+ep = {m: hist_err(P, REF, m, "Dy") for m in mon}
+eq = {m: hist_err(B, REF, m, "Dy") for m in mon}
+claim("P2", SP, "wall displacements agree with the tight reference to the written precision",
+      "paper scaling: " + ", ".join(f"{m} abs {ep[m]['abs']:.0e} m (one unit in the 8th digit {ulp8(ep[m]['value']):.0e})" for m in mon)
+      + "; forces: " + ", ".join(f"{m} abs {eq[m]['abs']:.0e} m" for m in mon),
+      "history error as S4, vertical displacement, t <= 0.3 s, per-block test", f"{P}, {B} vs {REF}")
+NT = {r["run"]: r for r in rcsv("newton_test_comparison.csv")}
+fdr = [r for r in NT.values() if r["solid_block"] == "colouredFiniteDifference" and not r["run"].startswith("E14_scaling/bal")]
+cpr = [r for r in NT.values() if r["solid_block"] == "compact" and not r["run"].startswith("E14_scaling/bal") and "fluidLU" not in r["run"] and r["run"] != "E16_head/T6_fB"]
+dif = lambda rs: [float(r["blk_newton_per_step"]) - float(r["scl_newton_per_step"]) for r in rs]
+claim("P3", SP, "one more Newton iteration per step with the FD block and two more with the compact block (than the scaled-norm test with s_F = 1e8)",
+      f"FD block: +{min(dif(fdr)):.2f} to +{max(dif(fdr)):.2f} ({len(fdr)} runs); compact: +{min(dif(cpr)):.2f} to +{max(dif(cpr)):.2f} ({len(cpr)} runs)",
+      "Newton/step per-block minus scaled-norm test, same set-up, paper scaling (newton_test_comparison.csv; forceBalanced runs (E14_scaling/bal_*, E16_head/T6_fB) and fluid-LU runs excluded)",
+      ", ".join(r["run"] for r in fdr + cpr))
+
 # ---------------------------------------------------------------- robustness map configuration (sectionRobustness)
 RB = "sectionRobustness.tex, Outcome"
 C75, F75, O75 = "E7_reproduction/L2_base_t0p75", "E16_head/L2_fd_adaptive_t0p75", "E16_head/L2_fd_t0p75"

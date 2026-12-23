@@ -15,10 +15,10 @@ Table~\ref{tab:solver_settings} lists the settings of the quasi-monolithic runs 
 	Flux: velocity interpolation in the continuity flux, linear (lin.) or skewness-corrected linear (skew).
 	Solid: small-strain (LG) or total Lagrangian (TL) velocity solid; $\alpha_d$: solid stabilisation factor (Equation~\eqref{eqn:rhie_chow_s}).
 	Transf.: direct map (DM) or AMI.
-	Tol.: relative Newton residual and step tolerances; KSP: relative Krylov tolerance.
+	Tol.: relative Newton tolerance of each residual block (per-block test, Section~\ref{sec:jfnk_solution}); KSP: relative Krylov tolerance.
 	Schur: Schur factorisation (upper triangular or full); solid PC: replicated LU or one BoomerAMG V-cycle (AMG); lag: Jacobian and preconditioner reuse in Newton iterations, persisting across steps (--: rebuilt every iteration).
 	Source: the run files of each case.
-	Implementation names: Jacobian convection \texttt{jacobian-div(phi,U) Gauss upwind}; Schur approximation \texttt{selfp}; LG/TL \texttt{linearGeometryVelocity}/\texttt{nonLinearGeometryTotalLagrangianVelocity}; stabilisation \texttt{diffStencilLaplacian}; tolerances \texttt{snes\_rtol}, \texttt{snes\_stol}, \texttt{ksp\_rtol}; replicated LU \texttt{redundant}; compact solid block \texttt{solidJacobian compact} (the alternative of Section~\ref{sec:solid_block}: \texttt{colouredFiniteDifference} or \texttt{automatic}).}
+	Implementation names: Jacobian convection \texttt{jacobian-div(phi,U) Gauss upwind}; Schur approximation \texttt{selfp}; LG/TL \texttt{linearGeometryVelocity}/\texttt{nonLinearGeometryTotalLagrangianVelocity}; stabilisation \texttt{diffStencilLaplacian}; tolerances \texttt{snes\_rtol}, \texttt{ksp\_rtol} (the per-block test is the default of solids4foam; \texttt{snes\_stol} is then not used); replicated LU \texttt{redundant}; compact solid block \texttt{solidJacobian compact} (the alternative of Section~\ref{sec:solid_block}: \texttt{colouredFiniteDifference} or \texttt{automatic}).}
 	\label{tab:solver_settings}
 	\begin{tabular}{lllllllllll}
 		\toprule

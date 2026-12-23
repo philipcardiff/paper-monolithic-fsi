@@ -30,27 +30,26 @@ REG = [
     # residual scaling and accuracy, collapsible channel, fluid level 1, 80x8 wall, dt 0.00625 s, t <= 0.3 s
     ("E0_collapsible/L1_tightref", "scaling", "coll_L1", "tight reference: Newton rtol 1e-11, stol 1e-14, Krylov 1e-8, right PC, true-residual Krylov test"),
     ("E0_collapsible/L1_80x8_dt00625_base", "scaling", "coll_L1", "paper settings, compact block (production build)"),
-    ("E14_scaling/orig_paper_left_bn", "scaling", "coll_L1", "paper settings, compact block, residual block norms printed"),
+    ("E14_scaling/orig_paper_left_bn", "scaling", "coll_L1", "paper settings, compact block, residual block norms printed (-s4f_petsc_report_block_residuals)"),
     ("E14_scaling/bal_paper_left", "scaling", "coll_L1", "fluid and solid scale factors 1 (= rho_F, forces), compact block"),
-    ("E14_scaling/bal_fd_left", "scaling", "coll_L1", "fluid and solid scale factors 1 (= rho_F, forces), FD block built once"),
+    ("E14_scaling/bal_fd_left", "scaling", "coll_L1", "fluid and solid scale factors 1 (= rho_F, forces), FD block built at steps 1-2 (deltaTChange)"),
     ("E16_head/T6_fB", "scaling", "coll_L1", "systemScaling forceBalanced (committed option), compact block"),
     ("E16_head/L1_fd", "scaling", "coll_L1", "paper settings, FD block (committed code, rebuilt at steps 1-2)"),
     # reuse of the FD block, same configuration
-    ("E12_reuse/L1_fd_lag1000000", "reuse", "coll_L1", "FD block computed once (first Newton iteration of the first step)"),
-    ("E12_reuse/L1_fd_lag64", "reuse", "coll_L1", "FD block recomputed every 64th Jacobian build"),
-    ("E12_reuse/L1_fd_lag8", "reuse", "coll_L1", "FD block recomputed every 8th Jacobian build"),
-    ("E0_collapsible/L1_fdss_left", "reuse", "coll_L1", "FD block recomputed at every Jacobian build (prototype default lag 1)"),
+    ("E12_reuse/L1_fd_lag1000000", "reuse", "coll_L1", "FD block built at steps 1-2 only (solidJacobianRebuild deltaTChange; prototype: computed once)"),
+    # (the prototype lags 8 and 64 have no committed equivalent and were not rerun on the paper build)
+    ("E0_collapsible/L1_fdss_left", "reuse", "coll_L1", "FD block recomputed at every Jacobian build (solidJacobianRebuild always; prototype lag 1)"),
     # exact factorisation of the fluid block
     ("E0_collapsible/L1_80x8_dt00625_V2_fluidLU", "fluid_lu", "coll_L1", "fluid block exact LU (MUMPS), left PC (paper test); cancelled at t = 0.056 s"),
     ("E0_collapsible/L1r_V0_base", "fluid_lu", "coll_L1", "paper field split, right PC, unpreconditioned (true-residual) Krylov test"),
     ("E0_collapsible/L1r_V2_fluidLU", "fluid_lu", "coll_L1", "fluid block exact LU (MUMPS), right PC, unpreconditioned Krylov test"),
     # other densities and time steps
     ("E6_regimes/rho0_dt00625_base", "regimes", "coll_L1", "rho_s/rho_f = 0, compact block"),
-    ("E6_regimes/rho0_dt00625_fdss", "regimes", "coll_L1", "rho_s/rho_f = 0, FD block (prototype)"),
+    ("E6_regimes/rho0_dt00625_fdss", "regimes", "coll_L1", "rho_s/rho_f = 0, FD block rebuilt at every Jacobian build (always; prototype lag 1)"),
     ("E6_regimes/rho10_dt00625_base", "regimes", "coll_L1", "rho_s/rho_f = 10, compact block"),
-    ("E6_regimes/rho10_dt00625_fdss", "regimes", "coll_L1", "rho_s/rho_f = 10, FD block (prototype)"),
+    ("E6_regimes/rho10_dt00625_fdss", "regimes", "coll_L1", "rho_s/rho_f = 10, FD block rebuilt at every Jacobian build (always; prototype lag 1)"),
     ("E6_regimes/rho1_dt003125_base", "regimes", "coll_L1", "dt = 0.003125 s, compact block"),
-    ("E6_regimes/rho1_dt003125_fdss", "regimes", "coll_L1", "dt = 0.003125 s, FD block (prototype)"),
+    ("E6_regimes/rho1_dt003125_fdss", "regimes", "coll_L1", "dt = 0.003125 s, FD block rebuilt at every Jacobian build (always; prototype lag 1)"),
     ("E16_head/reg_rho0_fd", "regimes", "coll_L1", "rho_s/rho_f = 0, FD block (committed code)"),
     ("E16_head/reg_rho10_fd", "regimes", "coll_L1", "rho_s/rho_f = 10, FD block (committed code)"),
     ("E16_head/reg_rho1_dt003125_fd", "regimes", "coll_L1", "dt = 0.003125 s, FD block (committed code)"),
@@ -58,7 +57,7 @@ REG = [
     ("E7_reproduction/L2_base_t0p75", "map075", "coll_L2", "paper settings, compact block"),
     ("E16_head/L2_fd_adaptive_t0p75", "map075", "coll_L2", "FD block, adaptive rebuild (committed default)"),
     ("E16_head/L2_fd_t0p75", "map075", "coll_L2", "FD block built at steps 1 and 2 only (frozen afterwards)"),
-    ("E7_reproduction/L2_fdss_t0p75", "map075", "coll_L2", "FD block rebuilt at every Jacobian build (prototype)"),
+    ("E7_reproduction/L2_fdss_t0p75", "map075", "coll_L2", "FD block rebuilt at every Jacobian build (always; prototype lag 1)"),
     # other cases
     ("E10_fsi3/screen_base", "fsi3", "fsi3", "compact block"),
     ("E16_head/fsi3_fd", "fsi3", "fsi3", "FD block (committed code)"),
@@ -113,6 +112,12 @@ def provenance(run):
     if not cpus:  # serial OpenFOAM logs print no nProcs line
         cpus = re.search(r"^nProcs\s*:\s*(\d+)", (RUNS / run / "log.solids4Foam").read_text(errors="replace"), re.M) or "1"
     s = setup.group(1) if setup else ""
+    ed = RUNS / run / "REPLAY_EDITS.txt"
+    if ed.exists():  # replay on the paper build: list the changed lines instead of the original set-up string
+        dl = [l for l in ed.read_text().splitlines() if l[:1] in "+-" and l[:3] not in ("+++", "---")]
+        s = "; ".join(f"{k}: " + " ".join(l[1:].strip() for l in dl if l[0] == c) for k, c in (("added", "+"), ("removed", "-"))
+                      if any(l[0] == c for l in dl))
+        return (commit.group(1)[:8] if commit else ""), s, (cpus if isinstance(cpus, str) else cpus.group(1))
     opts = " ".join(re.findall(r"--(?:opt|rmopt|fsi|rho|dt|end|fluid|solid) [^ ]+(?: \d+)?", s))
     return (commit.group(1)[:8] if commit else ""), opts or s, (cpus if isinstance(cpus, str) else cpus.group(1))
 
@@ -166,18 +171,26 @@ def main():
         w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
 
     with open(OUT / "block_norms.csv", "w", newline="") as f:
-        f.write("# scaled residual norms per Newton iteration (S4F_BLOCKS diagnostic); fluid rows = first 9600 entries\n")
-        f.write("# (3200 fluid cells x (u_x, u_y, p)); divide by the run's scale factor (runs.csv) for unscaled norms\n")
+        f.write("# scaled residual norms per Newton iteration (-s4f_petsc_report_block_residuals: last evaluation before the SNES monitor line)\n")
+        f.write("# fluid = the fluid index set (u_x, u_y, p), solid = the solid index set; divide by the run's scale factor for unscaled norms\n")
         w = csv.writer(f); w.writerow(["run", "t", "it", "fnorm", "R_fluid", "R_solid"])
         for run in BLOCKS:
             t = None
+            last, coupled = None, False
             for line in open(RUNS / run / "log.solids4Foam", errors="replace"):
                 m = re.match(r"^Time = (\S+)", line)
                 if m:
-                    t = m.group(1)
-                m = re.match(r"S4F_BLOCKS it (\d+) fnorm (\S+) \| R fluid (\S+) solid (\S+)", line)
-                if m:
-                    w.writerow([run, t] + list(m.groups()))
+                    t, coupled = m.group(1), False
+                if "Solving the monolithic momentum-continuity system" in line:
+                    coupled = True
+                m = re.search(r"Per-block residual norms: fluid\(scaled\)=(\S+) solid\(scaled\)=(\S+)", line)
+                if m and coupled:
+                    last = m.groups()   # every residual evaluation prints; keep the last before the monitor line
+                m = re.match(r"\s*(\d+) SNES Function norm (\S+)", line)
+                if m and coupled and last:
+                    w.writerow([run, t, m.group(1), m.group(2), last[0], last[1]])
+                if "Nonlinear solve" in line:
+                    coupled = False
 
     with gzip.open(OUT / "histories.csv.gz", "wt", newline="") as fz:
         w = csv.writer(fz); w.writerow(["run", "monitor", "t", "Dx", "Dy", "Dz"])
@@ -192,9 +205,9 @@ def main():
 
     with open(OUT / "fd_jacobian.csv", "w", newline="") as f:
         f.write("# coloured finite-difference solid block, from the log of every archived run of the committed option\n")
-        f.write("# (solids4foam feature/qm-solid-fd-jacobian, runs E11, E15-E20, E23); check = |J v - D_h R v|/|D_h R v|\n")
+        f.write("# (the runs of runs.csv with the committed option); check = |J v - D_h R v|/|D_h R v|\n")
         w = csv.writer(f); w.writerow(["run", "solver_commit", "cores", "colours", "nonzeros", "directional_check", "builds"])
-        logs = sorted(set(glob.glob(str(RUNS / "E1[1-9]_*" / "*" / "log.solids4Foam")) + glob.glob(str(RUNS / "E2[013]_*" / "*" / "log.solids4Foam"))))
+        logs = sorted(str(RUNS / r / "log.solids4Foam") for r, *_ in REG if (RUNS / r / "log.solids4Foam").exists())
         for lg in logs:
             txt = Path(lg).read_text(errors="replace")
             m = re.search(r"coloured finite-difference Jacobian with (\d+) colours and (\d+) non-zeros", txt)

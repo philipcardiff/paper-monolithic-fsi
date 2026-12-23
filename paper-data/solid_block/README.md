@@ -2,12 +2,32 @@
 
 Data for Section 3.5 (System scaling; Solid block for slender solids), the collapsible-channel outcome
 (Section 5.2), and the solid-block tests on the Turek–Hron FSI3, Hessenthaler and three-dimensional tube cases.
-All runs were made on one workstation (Xenosim, AMD EPYC 9684X, OpenFOAM v2512, PETSc 3.24 with hypre and MUMPS)
-with solids4foam builds of the branch `feature-petsc-snes-quasi-monolithic` (compact block, commits db3039b7 and
-later) and of the solid-block work merged in solids4foam#788 (commit per run in `runs.csv`; the prototype commits
-84343f4a, 7c5829e4, 1912265c use the PETSc option `-qm_solid_fd_jacobian`, the later ones the `solidJacobian`
-keyword). The run directories (about 20 GB) are kept by the author; `run` columns name them relative to that
-archive. Nothing here was rerun for this note: every value is extracted from the archived logs and monitor files.
+**Paper build (issue #133).** Every run was rerun on solids4foam `development` at
+`bceb6df0542c67a1bec074f05e28d67d0985309f`, unmodified, on one workstation (Xenosim, AMD EPYC 9684X, OpenFOAM v2512,
+PETSc 3.24 with hypre and MUMPS, g++ 11.4), from the archived set-up of each original run. The only changes to those
+set-ups (listed per run in `runs.csv`, column `setup_overrides`):
+- required by this build: `momentumBalanceWallPressure yes` in `newtonIcoFluidCoeffs` (the coupling stops without it)
+  and removal of `forceImplicitFlux` / `fluidFluxExtrapolationAlgorithm1` (no longer read; the implicit flux they
+  selected is now the only one);
+- the prototype option `-qm_solid_fd_jacobian` replaced by the committed keywords: `solidJacobian
+  colouredFiniteDifference` with `solidJacobianRebuild always` (prototype lag 1) or `deltaTChange` (block built once:
+  at the first two steps, then kept at a constant time step); runs of the commits before the adaptive rebuild existed
+  use `deltaTChange`, as they then behaved; the prototype lags 8 and 64 have no committed equivalent and were not
+  rerun;
+- the diagnostic `-s4f_block_norms` replaced by the committed `-s4f_petsc_report_block_residuals` (print only:
+  histories identical with and without it);
+- FSI3 to t = 6 s and Hessenthaler to t = 0.78 s, as in the original logs. On this build the three Hessenthaler runs
+  stop at t = 0.686-0.690 s (Newton diverges at the swing's largest transient, with either Newton test and either
+  solid block); their numbers are quoted for t <= 0.68 s.
+The Newton test is the default of this build: the per-block test of the unscaled fluid momentum, continuity and solid
+residuals (solids4foam#825), except for the tight reference, which keeps its own tolerances with the test on the
+scaled norm (`s4f_block_convergence false`; a per-block test at 10^-11 would be capped by its 10^-7 floor).
+The collapsible-channel runs were also rerun with the scaled-norm test (`scaled_test/`, same run ids and file
+formats); `newton_test_comparison.csv` (scripts/newton_test_comparison.py) sets the two side by side, and the
+System-scaling claims S1-S7, which describe that test, are computed from `scaled_test/`. The values of the earlier
+builds are in the git history of this directory, so the effect of the build and of the test can be told apart.
+The run directories are kept by the author (run ids as before, under the paper-build rerun tree); the data of the
+earlier builds are in the git history of this directory.
 
 ## Files
 
@@ -18,11 +38,16 @@ archive. Nothing here was rerun for this note: every value is extracted from the
 | `block_norms.csv` | three residual-scaling runs: per Newton iteration, scaled norms of the coupled residual and of its fluid and solid parts |
 | `histories.csv.gz` | solid point-displacement monitors (m), copied verbatim from the solver output (8 significant digits) |
 | `fd_jacobian.csv` | coloured finite-difference block: colours, non-zeros, directional check and number of builds, for every archived run of the committed option |
+| `scaled_test/` | the collapsible-channel reruns with the scaled-norm Newton test (`s4f_block_convergence false`), same files as above |
+| `newton_test_comparison.csv` | per run: steps, Newton/step, Krylov/Newton, cap hits and time with the per-block (default) and the scaled-norm test |
 | `claims.csv` | every quoted number with its recomputed value, definition and source runs (written by `scripts/summarise.py`) |
 | `scripts/extract_from_runs.py` | raw run directories → the files above (needs the archive) |
 | `scripts/summarise.py` | the files above → `claims.csv` (runs anywhere, standard library only) |
 
-`timing.csv`, `slenderness.csv`, `spectrum.csv`, `slow_mode.csv` and `fenicsx/` (PR #121) are unchanged.
+`timing.csv`, `cost_pairs.csv` (tube and FSI3 cost pairs run back to back), `slenderness.csv`, `spectrum.csv`,
+`slow_mode.csv` and the new `anisotropic_block.csv` are written by
+`scripts/export_paper_data.py` from the same reruns (spectra: `scripts/spectral_study.py` on step-1 matrices);
+`fenicsx/` (PR #121) is independent of the solids4foam build and unchanged.
 
 ## Case families (settings common to the runs of a family; per-run changes in `runs.csv`)
 

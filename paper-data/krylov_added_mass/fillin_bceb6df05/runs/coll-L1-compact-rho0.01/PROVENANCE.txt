@@ -1,0 +1,7 @@
+date: 2026-12-23T12:55:19+00:00 host: xenosim job: 27518 task: 6
+s4f_commit: bceb6df0542c67a1bec074f05e28d67d0985309f dirty_files: 0
+lib_sha256: 0ed08f19c0a94a88
+wp3_setup_sha256: 9e5b403f6c247fc5
+task: coll-L1-compact-rho0.01 coll --coupling qm --dt 0.00625 --rho-ratio 0.01 --level 1 --solid 80 8 --end 0.3
+Cpus_allowed_list:	54
+coll-L1-compact-rho0.01 rc=0 wall=432s poiseuille=6 end=Time = 0.3

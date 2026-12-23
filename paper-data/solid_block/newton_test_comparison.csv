@@ -1,0 +1,25 @@
+# same archived set-up rerun on the paper build with the default per-block Newton test (blk_*) and with the
+# scaled-norm test of the text (scl_*); times are from shared-node runs (not the timing protocol)
+run,solid_block,blk_steps,scl_steps,blk_newton_per_step,scl_newton_per_step,blk_krylov_per_newton,scl_krylov_per_newton,blk_krylov_cap_hits,scl_krylov_cap_hits,blk_exec_s_last,scl_exec_s_last
+E0_collapsible/L1_80x8_dt00625_V2_fluidLU,compact,9,9,7.111,5.222,784.70,739.74,38,29,323.87,503.45
+E0_collapsible/L1_80x8_dt00625_base,compact,48,48,3.979,2.042,266.55,262.39,0,0,398.8,108.82
+E0_collapsible/L1_fdss_left,colouredFiniteDifference,48,48,3.000,2.000,24.67,24.10,0,0,25.08,28.78
+E0_collapsible/L1r_V0_base,compact,48,48,4.854,2.854,115.29,74.06,0,0,210.27,82.41
+E0_collapsible/L1r_V2_fluidLU,compact,48,48,4.958,3.000,101.02,61.58,0,0,162.38,145.47
+E12_reuse/L1_fd_lag1000000,colouredFiniteDifference,48,48,3.000,2.000,25.15,24.66,0,0,23.2,34.62
+E14_scaling/bal_fd_left,colouredFiniteDifference,48,48,3.000,3.000,25.22,25.22,0,0,22.84,22.69
+E14_scaling/bal_paper_left,compact,48,48,3.979,3.229,279.72,263.39,0,0,216.66,164.24
+E14_scaling/orig_paper_left_bn,compact,48,48,3.979,2.042,266.55,262.39,0,0,205.65,106.16
+E16_head/L1_fd,colouredFiniteDifference,48,48,3.000,2.000,25.15,24.66,0,0,43.48,17.58
+E16_head/L2_fd_adaptive_t0p75,colouredFiniteDifference,120,120,3.008,2.008,39.09,37.61,0,0,346.56,292.39
+E16_head/T6_fB,compact,48,48,3.979,3.229,279.72,263.39,0,0,221.17,316.5
+E16_head/reg_rho0_fd,colouredFiniteDifference,48,48,3.000,2.000,23.59,22.79,0,0,21.67,32.29
+E16_head/reg_rho10_fd,colouredFiniteDifference,48,48,3.000,2.000,25.47,25.03,0,0,22.71,26.97
+E16_head/reg_rho1_dt003125_fd,colouredFiniteDifference,96,96,3.021,2.000,25.93,25.22,0,0,85.22,33.41
+E6_regimes/rho0_dt00625_base,compact,48,48,4.000,2.000,264.90,268.27,0,0,201.72,105.33
+E6_regimes/rho0_dt00625_fdss,colouredFiniteDifference,48,48,3.000,2.000,23.35,22.68,0,0,39.35,30.61
+E6_regimes/rho10_dt00625_base,compact,48,48,3.896,2.000,251.19,238.79,0,0,344.25,178.43
+E6_regimes/rho10_dt00625_fdss,colouredFiniteDifference,48,48,3.000,2.000,24.93,24.69,0,0,24.04,17.75
+E6_regimes/rho1_dt003125_base,compact,96,96,3.969,2.010,234.25,213.59,0,0,355.11,170.23
+E6_regimes/rho1_dt003125_fdss,colouredFiniteDifference,96,96,3.010,2.000,25.18,24.58,0,0,86.25,35.41
+E7_reproduction/L2_base_t0p75,compact,120,120,3.975,2.008,302.35,263.24,0,0,3797.2,1200.27

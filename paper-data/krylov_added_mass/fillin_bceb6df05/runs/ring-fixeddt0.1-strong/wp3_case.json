@@ -1,0 +1,57 @@
+{
+ "map": "3a",
+ "case": "ringAddedMass",
+ "coupling": "qm",
+ "level": "strong",
+ "rhoFluid": 1400.0,
+ "massRatio": 10.075506514014997,
+ "omega_exact": 0.768654490979269,
+ "steps_per_period": 25,
+ "periods": 2,
+ "deltaT": 0.1,
+ "n_steps": 163,
+ "end_time": 16.34852949125369,
+ "mesh_factor": 2,
+ "solid": "standard",
+ "interface": "directMap",
+ "fluid_schemes": {
+  "ddt(U)": "backward",
+  "ddt(dU)": "backward",
+  "ddt(p)": "backward",
+  "div(phi,U)": "Gauss linear",
+  "ddtSchemes default": "none",
+  "gradSchemes default": "leastSquares"
+ },
+ "solid_schemes": {
+  "ddtSchemes default": "backward",
+  "gradSchemes default": "leastSquaresS4f"
+ },
+ "spec": {
+  "kind": "wet",
+  "level": "strong",
+  "coupling": "monolithic",
+  "solid": "standard",
+  "factor": 2,
+  "steps": 25,
+  "periods": 2,
+  "omega_exact": 0.768654490979269,
+  "period": 8.174264745626845
+ },
+ "caps": {
+  "nOuterCorr": 200,
+  "snes_max_it": 20
+ },
+ "petsc": {
+  "snes_rtol": "1e-6",
+  "snes_stol": "1e-6",
+  "ksp_rtol": "1e-4",
+  "snes_max_it": "20"
+ },
+ "viscousStressTranspose": "removed (#618, transpose term always on)",
+ "allrun": [
+  "./Allrun",
+  "monolithic",
+  "standard"
+ ],
+ "fixed_dt_override": true
+}

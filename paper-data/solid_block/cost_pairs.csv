@@ -1,0 +1,12 @@
+# compact vs coloured-FD solid block (and automatic for the tube), run one after another in one 1-core Slurm
+# allocation each (tube: 2 interleaved repeats, 60 steps; FSI3: 1 repeat, t <= 6 s); solids4foam development bceb6df0 (paper build, unmodified)
+# time = OpenFOAM ExecutionTime at the end; Krylov/Newton over all Newton solves of the run
+case,solid_block,repeat,time_s,steps,newton_per_step,krylov_per_newton
+tube,compact,1,109.23,60,2.017,16.31
+tube,colouredFiniteDifference,1,141.85,60,2.017,16.01
+tube,auto,1,110.14,60,2.017,16.21
+tube,compact,2,105.12,60,2.017,16.31
+tube,colouredFiniteDifference,2,137.85,60,2.017,16.01
+tube,auto,2,108.66,60,2.017,16.21
+fsi3,compact,1,1878.37,4000,2.785,22.52
+fsi3,colouredFiniteDifference,1,1763.57,4000,2.534,21.74

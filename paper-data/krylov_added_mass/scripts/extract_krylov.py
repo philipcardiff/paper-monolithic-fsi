@@ -16,7 +16,7 @@ Nothing is inferred from Newton counts.
 
 Usage: extract_krylov.py [OUTDIR]   (writes krylov_added_mass_runs.csv)
 """
-import csv, re, statistics as st, sys
+import csv, gzip, re, statistics as st, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -40,7 +40,7 @@ def parse(log):
     in_up = False
     exec_s = None
     lin_fail = 0
-    for line in open(log, errors="replace"):
+    for line in (gzip.open(log, "rt", errors="replace") if str(log).endswith(".gz") else open(log, errors="replace")):
         m = re_time.match(line)
         if m:
             cur = {"t": float(m.group(1)), "newton": None, "ksp": []}
@@ -113,14 +113,16 @@ for d in sorted(COLL.glob("p671-coll-qm-dt*-rho*")):
     r.update(summarise(steps))
     rows.append(r)
 
-# Fill-in runs (6 Dec 2026, Mac Studio, serial, solids4foam 6799cb75a = qm-paper-2026-11 for default options)
-FILL = HERE / "fillin" / "runs"
+# Fill-in runs: bceb6df05 reruns (23 Dec 2026, Xenosim, serial; PR #134) of the 6 Dec Mac fill-in (6799cb75a, whose rows are
+# kept in krylov_added_mass_runs_fillin_6799cb75a.csv); logs gzipped in ../fillin_bceb6df05/runs/<id>/
+FILL = HERE.parent / "fillin_bceb6df05" / "runs"
 import json
 for d in sorted(FILL.glob("*")):
-    if not d.is_dir() or not (d / "log.solids4Foam").exists():
+    lg = d / "log.solids4Foam.gz"
+    if not d.is_dir() or not lg.exists():
         continue
     meta = json.loads((d / "wp3_case.json").read_text()) if (d / "wp3_case.json").exists() else {}
-    steps, ex, lf = parse(d / "log.solids4Foam")
+    steps, ex, lf = parse(lg)
     m = re.fullmatch(r"ring-(fixeddt0\.1|n25)-(\w+)", d.name)
     if m:
         level = m.group(2)
@@ -138,7 +140,7 @@ for d in sorted(FILL.glob("*")):
              "dt": meta.get("deltaT", 0.00625), "rho_s": rho, "rho_f": 1.0, "rho_ratio": rho, "m_star": "",
              "exec_s": ex, "linear_failures": lf}
     r.update(summarise(steps))
-    r["series"] = "fillin-6799cb75a-mac"
+    r["series"] = "fillin-bceb6df05-xenosim"
     rows.append(r)
 for r in rows:
     r.setdefault("series", "ring-map-4ae081609-xenosim" if r["case"] == "ring" else "coll-map-9e6d1bfb2-mac")
@@ -149,7 +151,7 @@ with open(OUT / "krylov_added_mass_runs.csv", "w", newline="") as f:
     f.write("# Krylov iterations per Newton iteration of the quasi-monolithic coupled solve (Up), from solids4Foam logs.\n")
     f.write("# ring: wp3-ram-qm-*-r618 (xenosim qm618 build 4ae081609 + #617, factor-2 mesh, 2 periods, serial, shared node);\n")
     f.write("# collapsible: prerun671 p671-coll-qm-* (9e6d1bfb2, fluid level 2, 640x8 wall via AMI, t <= 0.75 s, initial Poiseuille flow, serial).\n")
-    f.write("# fill-in (series fillin-6799cb75a-mac): solids4foam 6799cb75a (= tag qm-paper-2026-11 with default options), Mac Studio, serial; ring factor-2 at fixed dt 0.1 s and at 25 steps/period; collapsible level 1, 80x8 wall, dt 0.00625 s, t <= 0.3 s, initial Poiseuille flow, compact and coloured FD solid blocks.\n")
+    f.write("# fill-in (series fillin-bceb6df05-xenosim): solids4foam bceb6df05 (paper build, per-block Newton test), Xenosim, serial, 1 core per run; set-up of the 6 Dec fill-in (wp3_setup.py, 6799cb75a tutorials) with solidJacobian explicit and momentumBalanceWallPressure yes (fillin_bceb6df05/README.md); ring factor-2 at fixed dt 0.1 s and at 25 steps/period; collapsible level 1, 80x8 wall, dt 0.00625 s, t <= 0.3 s, initial Poiseuille flow, compact and coloured FD solid blocks. Earlier 6799cb75a fill-in rows: krylov_added_mass_runs_fillin_6799cb75a.csv.\n")
     w = csv.DictWriter(f, fieldnames=cols)
     w.writeheader()
     for r in rows:

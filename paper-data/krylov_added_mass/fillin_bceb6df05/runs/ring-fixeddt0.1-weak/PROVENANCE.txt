@@ -1,0 +1,7 @@
+date: 2026-12-23T13:02:40+00:00 host: xenosim job: 27523 task: 10
+s4f_commit: bceb6df0542c67a1bec074f05e28d67d0985309f dirty_files: 0
+lib_sha256: 0ed08f19c0a94a88
+wp3_setup_sha256: 9e5b403f6c247fc5
+task: ring-fixeddt0.1-weak ring --coupling qm --level weak --steps 25 DT=0.1
+Cpus_allowed_list:	15
+ring-fixeddt0.1-weak rc=0 wall=26s poiseuille=0 end=Time = 5.2

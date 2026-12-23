@@ -1,7 +1,7 @@
 # Krylov iterations per Newton iteration of the quasi-monolithic coupled solve (Up), from solids4Foam logs.
 # ring: wp3-ram-qm-*-r618 (xenosim qm618 build 4ae081609 + #617, factor-2 mesh, 2 periods, serial, shared node);
 # collapsible: prerun671 p671-coll-qm-* (9e6d1bfb2, fluid level 2, 640x8 wall via AMI, t <= 0.75 s, initial Poiseuille flow, serial).
-# fill-in (series fillin-6799cb75a-mac): solids4foam 6799cb75a (= tag qm-paper-2026-11 with default options), Mac Studio, serial; ring factor-2 at fixed dt 0.1 s and at 25 steps/period; collapsible level 1, 80x8 wall, dt 0.00625 s, t <= 0.3 s, initial Poiseuille flow, compact and coloured FD solid blocks.
+# fill-in (series fillin-bceb6df05-xenosim): solids4foam bceb6df05 (paper build, per-block Newton test), Xenosim, serial, 1 core per run; set-up of the 6 Dec fill-in (wp3_setup.py, 6799cb75a tutorials) with solidJacobian explicit and momentumBalanceWallPressure yes (fillin_bceb6df05/README.md); ring factor-2 at fixed dt 0.1 s and at 25 steps/period; collapsible level 1, 80x8 wall, dt 0.00625 s, t <= 0.3 s, initial Poiseuille flow, compact and coloured FD solid blocks. Earlier 6799cb75a fill-in rows: krylov_added_mass_runs_fillin_6799cb75a.csv.
 case,run,level,steps_per_period,dt,rho_s,rho_f,rho_ratio,m_star,exec_s,linear_failures,n_steps,newton_per_step_mean,newton_per_step_max,n_linear_solves,ksp_per_newton_mean,ksp_per_newton_median,ksp_per_newton_max,ksp_per_step_mean,ksp_per_step_max,ksp_first_newton_mean,ksp_later_newton_mean,series
 ring,wp3-ram-qm-extended-n100-r618,extended,100,,1000,1.4e+04,0.07143,100.8,65.51,0,200,2,2,400,23.34,22,34,46.69,53,17.16,29.53,ring-map-4ae081609-xenosim
 ring,wp3-ram-qm-extended-n12-r618,extended,12,,1000,1.4e+04,0.07143,100.8,9.26,0,24,2,2,48,28.4,28,38,56.79,62,21.71,35.08,ring-map-4ae081609-xenosim
@@ -43,21 +43,21 @@ collapsible,p671-coll-qm-dt0.025-rho0.01,,,0.025,0.01,1,0.01,,427.1,0,30,3.1,4,9
 collapsible,p671-coll-qm-dt0.025-rho0.1,,,0.025,0.1,1,0.1,,407.4,0,30,3.033,4,91,251.5,120,889,762.8,1270,79.17,336.2,coll-map-9e6d1bfb2-mac
 collapsible,p671-coll-qm-dt0.025-rho1,,,0.025,1,1,1,,402.8,0,30,3.033,4,91,248.2,128,903,752.9,1438,72.2,334.8,coll-map-9e6d1bfb2-mac
 collapsible,p671-coll-qm-dt0.025-rho10,,,0.025,10,1,10,,425.3,0,30,3.133,4,94,253.5,137,770,794.3,1617,65.17,341.8,coll-map-9e6d1bfb2-mac
-collapsible-L1-compact,coll-L1-compact-rho0,,,0.00625,0,1,0,,112.9,0,48,2.5,3,120,259.3,270,862,648.2,1293,34.98,408.8,fillin-6799cb75a-mac
-collapsible-L1-compact,coll-L1-compact-rho0.01,,,0.00625,0.01,1,0.01,,115,0,48,2.542,3,122,260,268.5,847,660.8,1179,37.19,404.5,fillin-6799cb75a-mac
-collapsible-L1-compact,coll-L1-compact-rho0.1,,,0.00625,0.1,1,0.1,,113,1,48,2.562,3,123,263.2,274,1000,674.4,1491,36.4,408.3,fillin-6799cb75a-mac
-collapsible-L1-compact,coll-L1-compact-rho1,,,0.00625,1,1,1,,110.1,0,48,2.542,3,122,257.4,276,856,654.2,1207,40,398.4,fillin-6799cb75a-mac
-collapsible-L1-compact,coll-L1-compact-rho10,,,0.00625,10,1,10,,90.06,0,48,2.458,3,118,239.9,267.5,686,589.9,1020,35.04,380.5,fillin-6799cb75a-mac
-collapsible-L1-fd,coll-L1-fd-rho0,,,0.00625,0,1,0,,10.44,0,48,2,2,96,20.7,21,28,41.4,50,19.02,22.38,fillin-6799cb75a-mac
-collapsible-L1-fd,coll-L1-fd-rho0.01,,,0.00625,0.01,1,0.01,,10.49,0,48,2,2,96,20.83,21,29,41.67,52,19.06,22.6,fillin-6799cb75a-mac
-collapsible-L1-fd,coll-L1-fd-rho0.1,,,0.00625,0.1,1,0.1,,10.58,0,48,2,2,96,20.89,21,28,41.77,51,19.15,22.62,fillin-6799cb75a-mac
-collapsible-L1-fd,coll-L1-fd-rho1,,,0.00625,1,1,1,,9.37,0,48,2,2,96,20.88,21,29,41.75,53,19.33,22.42,fillin-6799cb75a-mac
-collapsible-L1-fd,coll-L1-fd-rho10,,,0.00625,10,1,10,,10.42,0,48,2,2,96,20.21,20,27,40.42,51,18.65,21.77,fillin-6799cb75a-mac
-ring,ring-fixeddt0.1-extended,extended,247.7,0.1,1000,1.4e+04,0.07143,100.8,73.98,0,495,2,2,990,20.68,21.5,29,41.36,48,16.04,25.32,fillin-6799cb75a-mac
-ring,ring-fixeddt0.1-moderate,moderate,34.82,0.1,1000,140,7.143,1.008,13.14,0,70,2,2,140,24.52,23,40,49.04,60,19.51,29.53,fillin-6799cb75a-mac
-ring,ring-fixeddt0.1-strong,strong,81.74,0.1,1000,1400,0.7143,10.08,30.34,0,163,2,2,326,24.18,24,36,48.37,57,18.64,29.73,fillin-6799cb75a-mac
-ring,ring-fixeddt0.1-weak,weak,25.8,0.1,1000,14,71.43,0.1008,9.63,0,52,2,2,104,23.38,22,33,46.77,53,20.23,26.54,fillin-6799cb75a-mac
-ring,ring-n25-extended,extended,25,0.991,1000,1.4e+04,0.07143,100.8,9.55,0,50,2,2,100,29.13,27.5,45,58.26,64,19.42,38.84,fillin-6799cb75a-mac
-ring,ring-n25-moderate,moderate,25,0.1393,1000,140,7.143,1.008,9.3,0,50,2,2,100,25.36,23,39,50.72,60,20.28,30.44,fillin-6799cb75a-mac
-ring,ring-n25-strong,strong,25,0.327,1000,1400,0.7143,10.08,9.53,0,50,2,2,100,27.8,27,42,55.6,61,19.76,35.84,fillin-6799cb75a-mac
-ring,ring-n25-weak,weak,25,0.1032,1000,14,71.43,0.1008,9.31,0,50,2,2,100,23.3,21.5,34,46.6,53,20.24,26.36,fillin-6799cb75a-mac
+collapsible-L1-compact,coll-L1-compact-rho0,,,0.00625,0,1,0,,423.8,0,48,4,5,192,264.9,278.5,762,1060,1794,97.88,320.6,fillin-bceb6df05-xenosim
+collapsible-L1-compact,coll-L1-compact-rho0.01,,,0.00625,0.01,1,0.01,,413.9,0,48,3.958,4,190,265.4,283,855,1051,1474,103.7,320.1,fillin-bceb6df05-xenosim
+collapsible-L1-compact,coll-L1-compact-rho0.1,,,0.00625,0.1,1,0.1,,276.5,0,48,4,5,192,267.6,283,679,1071,1406,96.98,324.5,fillin-bceb6df05-xenosim
+collapsible-L1-compact,coll-L1-compact-rho1,,,0.00625,1,1,1,,316.1,0,48,3.979,4,191,266.6,287,723,1061,1400,100.5,322.3,fillin-bceb6df05-xenosim
+collapsible-L1-compact,coll-L1-compact-rho10,,,0.00625,10,1,10,,287.3,0,48,3.896,4,187,251.2,276,660,978.6,1316,104.9,301.7,fillin-bceb6df05-xenosim
+collapsible-L1-fd,coll-L1-fd-rho0,,,0.00625,0,1,0,,40.29,0,48,3,3,144,23.59,24,30,70.77,81,20.27,25.25,fillin-bceb6df05-xenosim
+collapsible-L1-fd,coll-L1-fd-rho0.01,,,0.00625,0.01,1,0.01,,40.27,0,48,3,3,144,23.68,24,30,71.04,81,20.31,25.36,fillin-bceb6df05-xenosim
+collapsible-L1-fd,coll-L1-fd-rho0.1,,,0.00625,0.1,1,0.1,,29.51,0,48,3,3,144,23.9,24,30,71.69,82,20.71,25.49,fillin-bceb6df05-xenosim
+collapsible-L1-fd,coll-L1-fd-rho1,,,0.00625,1,1,1,,31.48,0,48,3,3,144,25.15,25,31,75.44,86,22.58,26.43,fillin-bceb6df05-xenosim
+collapsible-L1-fd,coll-L1-fd-rho10,,,0.00625,10,1,10,,30.13,0,48,3,3,144,25.47,25.5,31,76.4,88,23.58,26.41,fillin-bceb6df05-xenosim
+ring,ring-fixeddt0.1-extended,extended,247.7,0.1,1000,1.4e+04,0.07143,100.8,172.5,0,495,1.994,2,987,21.72,22,31,43.31,49,16.56,26.92,fillin-bceb6df05-xenosim
+ring,ring-fixeddt0.1-moderate,moderate,34.82,0.1,1000,140,7.143,1.008,31.24,0,70,2.171,3,152,28.52,30,51,61.93,104,20.37,35.48,fillin-bceb6df05-xenosim
+ring,ring-fixeddt0.1-strong,strong,81.74,0.1,1000,1400,0.7143,10.08,64.69,0,163,2,2,326,25.73,26.5,39,51.46,61,19.29,32.17,fillin-bceb6df05-xenosim
+ring,ring-fixeddt0.1-weak,weak,25.8,0.1,1000,14,71.43,0.1008,24.2,0,52,2.346,3,122,27.98,28,45,65.63,96,21.58,32.73,fillin-bceb6df05-xenosim
+ring,ring-n25-extended,extended,25,0.991,1000,1.4e+04,0.07143,100.8,20.48,0,50,2,2,100,31.14,30,48,62.28,72,20.66,41.62,fillin-bceb6df05-xenosim
+ring,ring-n25-moderate,moderate,25,0.1393,1000,140,7.143,1.008,27.41,0,50,2.66,3,133,33.7,33,54,89.64,111,21.32,41.16,fillin-bceb6df05-xenosim
+ring,ring-n25-strong,strong,25,0.327,1000,1400,0.7143,10.08,21.5,0,50,2.02,3,101,30.22,31,55,61.04,116,20.78,39.47,fillin-bceb6df05-xenosim
+ring,ring-n25-weak,weak,25,0.1032,1000,14,71.43,0.1008,23.54,0,50,2.44,3,122,28.55,28.5,45,69.66,96,21.58,33.39,fillin-bceb6df05-xenosim

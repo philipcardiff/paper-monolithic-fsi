@@ -7,7 +7,7 @@ the item lives. Last updated 7 December 2026.
 
 - **solids4foam release** (`sectionVerificationExact.tex`, Implementation: `\tbd{release tag}`;
   `article.tex`, Code availability, two `\todo`s): replace the development branch and
-  commit `a421f063d` with the release tag and its Zenodo DOI (Philip, 1 Nov: tag and DOI
+  the versions recorded with the data with the release tag and its Zenodo DOI (Philip, 1 Nov: tag and DOI
   just before submission).
 - **Paper repository URL and data DOI** (`sectionVerificationExact.tex`, `\tbd{public ...}`;
   `article.tex`, Data availability).
@@ -43,9 +43,10 @@ the item lives. Last updated 7 December 2026.
 
 ## Open technical points
 
-- Interface pressure of the partitioned (PIMPLE) fluid: the acceleration-only gradient
-  (`movingWallPressure`) omits the viscous term of the normal momentum equation, so the
-  O(h) wall-pressure difference in Table `tab:discretisation_differences` remains, also
-  at steady state; it would vanish with the viscous term added (solids4foam #721).
+- Interface pressure of the partitioned (PIMPLE) fluid: the two-dimensional cases except FSI3 use the full gradient
+  (`movingWallPressure` with its viscous term). FSI3 uses the acceleration term only and the Hessenthaler flap a zero
+  gradient; `sectionConsistency.tex` says so and must change if those are rerun.
+- Timings marked `% TIMING PENDING (January, bceb6df05)` in the sources are from earlier runs; replace them, and restore the
+  cost ratios quoted in those comments with new values, when the timing protocol has been repeated.
 - Section 3.5.2 was shortened on 7 Dec 2026 (Philip's comments); the spectrum,
   colouring and frozen/rebuilt details are now in Appendix `app:solid_block`.

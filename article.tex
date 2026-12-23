@@ -134,8 +134,8 @@ We present a quasi-monolithic cell-centred finite volume method in which the arb
 We show that compact finite volume linearisations are effective preconditioners but give only linear convergence as Newton operators; that, against exact solutions, the discrete interface pressure and traction conditions decide whether the coupled solution is second-order accurate and whether the coupling adds damping; and that the compact solid block degrades with wall slenderness under bending, which a coloured finite-difference solid Jacobian remedies.
 A transpose-based load transfer balances the interface force to round-off on non-matching meshes.
 The method agrees with partitioned solutions and benchmark references, and reproduces a measured three-dimensional flap deflection.
-Down to a massless solid it needs two to four Newton iterations per step, with Krylov iterations insensitive to the added mass, whereas accelerated Dirichlet--Neumann couplings mostly fail on a collapsible channel at solid-to-fluid density ratios of 0.1 and below.
-Relative to interface quasi-Newton coupling it is up to six times cheaper under strong added mass but up to about twice as expensive where few coupling iterations suffice; Robin--Neumann coupling is cheaper on a three-dimensional tube, where the method's single-node parallel efficiency is 0.81 at 128 cores.% RERUN: cost ratios and efficiency
+Down to a massless solid it needs two to four Newton iterations per step on average, with Krylov iterations insensitive to the added mass, whereas accelerated Dirichlet--Neumann couplings mostly fail on a collapsible channel at solid-to-fluid density ratios of 0.1 and below.
+Relative to interface quasi-Newton coupling it is cheaper where strong added mass demands many coupling iterations, but up to about twice as expensive where few suffice; Robin--Neumann coupling is cheaper on a three-dimensional tube, where the method's single-node parallel efficiency is 0.81 at 128 cores. % RERUN: cost ratios and efficiency. TIMING PENDING (January, bceb6df05): "up to six times cheaper under strong added mass"
 The implementation and all cases are openly available in solids4foam.
 }
 
@@ -201,7 +201,7 @@ All are computed with the quasi-monolithic coupling; S2--S5 are reruns of the co
 
 \bmhead{Data Availability}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-The quasi-monolithic solver presented is part of the open-source solids4foam toolbox, available at \url{https://github.com/solids4foam/solids4foam}; the results of this paper were computed with commit \texttt{a421f063d} of its \texttt{feature-petsc-snes-quasi-monolithic} branch (pull request \#233 into the \texttt{development} branch), to be released as \tbd{release tag, Zenodo DOI}.
+The quasi-monolithic solver presented is part of the open-source solids4foam toolbox, available at \url{https://github.com/solids4foam/solids4foam}; the results of this paper were computed with development versions, to be released as \tbd{release tag, Zenodo DOI}.
 \todo{Before submission, replace the branch with the solids4foam version used for the final results (a named tag with a Zenodo DOI); until then, the commit of each result is recorded with its data.}
 The quasi-monolithic variants of the test cases are distributed as solids4foam example cases (run with \texttt{./Allrun monolithic}), with their verification scripts in the \texttt{verification} directory of each case. The run tables, extracted quantities, provenance records and the scripts that produce every figure and table are in the \texttt{paper-data} directory of the paper repository, \tbd{public URL and data DOI}.
 \todo{Complete before submission (Philip, 1 Nov: release tag and Zenodo DOI just before submission): the solids4foam release tag and DOI, the public URL of the paper repository and the data DOI.}

@@ -42,14 +42,14 @@ This section verifies the method against two exact solutions, uses them to exami
 % Section 4 "Common protocol" and Section 6 "Data formats".
 
 The results in this paper were computed with development versions of solids4foam, to be released as \tbd{release tag}, built with OpenFOAM v2512, PETSc 3.22 or 3.24 and HYPRE~\citep{hypre}; in every comparison except the Hessenthaler flap (Section~\ref{sec:hessenthaler_m}) both couplings use the same version, and the version of each run is recorded with its data (see Provenance below).
-The differences between these versions that affect the quasi-monolithic method are stated where they apply (the interface displacement transfer and the assembly of the mesh-motion pseudo-solid, Section~\ref{sec:fluid_mesh_motion} and Table~\ref{tab:mesh_motion_settings}).
+The differences between these versions that affect the quasi-monolithic method are stated where they apply (the interface displacement transfer, Section~\ref{sec:fluid_mesh_motion} and Table~\ref{tab:mesh_motion_settings}).
 % Source: provenance.json of the 6b runs (Mx 5402592).
-The quasi-monolithic coupling is compared with the partitioned Dirichlet--Neumann coupling accelerated by Aitken relaxation or IQN-ILS and with Robin--Neumann coupling~\citep{Tukovic2018b}, with the partitioned schemes and settings of \citet{CardiffFSIVerification2026} for each case.
+The quasi-monolithic coupling is compared with the partitioned Dirichlet--Neumann coupling accelerated by Aitken relaxation or IQN-ILS and with Robin--Neumann coupling~\citep{Tukovic2018b}, with the partitioned schemes and settings of \citet{CardiffFSIVerification2026} for each case, except for the interface pressure condition (Section~\ref{sec:fluid_differences}) and where stated.
 
 \paragraph{Control of iterative error.}
-The Newton iterations of the quasi-monolithic coupling stop when either the relative nonlinear residual or the relative Newton step falls below its tolerance, both fixed for each case before the runs (Table~\ref{tab:solver_settings} in Appendix~\ref{app:settings}).
-Their iterative error is measured by repeating selected runs with both tolerances reduced a hundredfold.
-The partitioned runs use the strict coupling convergence test of the verification study~\citep{CardiffFSIVerification2026}, which requires every interface residual measure to be below the tolerance, chosen so that their iterative error is no larger than that of the quasi-monolithic runs; the exception is IQN-ILS on the elastic half-cylinder (Section~\ref{sec:blob_m}), which uses the solver's default test on the smaller of the two measures.
+The Newton iterations of the quasi-monolithic coupling stop when the relative residual of every block falls below a tolerance (Section~\ref{sec:jfnk_solution}), fixed for each case before the runs (Table~\ref{tab:solver_settings} in Appendix~\ref{app:settings}).
+Their iterative error is measured by comparing selected runs with tightly converged ones (Section~\ref{sec:jfnk_solution}).
+The partitioned runs use the strict coupling convergence test of the verification study~\citep{CardiffFSIVerification2026}, which requires every interface residual measure to be below the tolerance, chosen so that their iterative error is no larger than that of the quasi-monolithic runs; the exception is IQN-ILS on the elastic half-cylinder (Section~\ref{sec:blob_m}), which uses the solver's default test on the smaller of the two measures, for the reason given there.
 The residual definitions differ, so equal tolerances do not imply equal iterative error; the repeated runs bound the iterative error of each coupling below the differences reported, except at the smallest time steps of the half-cylinder study, where it is stated (Section~\ref{sec:blob_m}).
 
 \paragraph{Accuracy.}
@@ -70,7 +70,21 @@ Timings from different machines are never compared.
 
 \paragraph{Outcome of a run.}
 Each run is recorded as completed, diverged (non-finite residual, inverted cell or linear solver failure) or stalled (maximum number of iterations reached without convergence).
+A partitioned run that reaches its end time with a wrong solution is counted as failed.
+On the collapsible channel the solution is taken as wrong if the displacement of the wall midpoint departs at any time from that of the quasi-monolithic run with the same mesh, time step and density ratio by more than $20\%$ of the largest displacement; one launch fails in this way, with a departure of $97\%$, whereas all other completed launches lie within $10\%$, so the outcomes do not depend on the exact limit.
+On the ring, where the solids of the two solvers start from different discrete initial states, the frequencies and amplitude losses are compared instead.
 A run that does not complete is reported as such and is not repeated with other settings.
+
+% Data: paper-data/bceb6df05/collapsible_{launches,cells}.csv, half_cylinder.csv (README there, "Launches and outcome classes").
+\paragraph{Reproducibility.}
+Whether a partitioned run completes can depend on round-off when it is close to the limit of convergence.
+Each Aitken and IQN-ILS run of the collapsible-channel map (Section~\ref{sec:robustness_collapsible}) was therefore launched three to five times, and each IQN-ILS run of the order study of Appendix~\ref{app:high_order_solid} three to six times: once as set up, twice with the initial relaxation factor changed by a relative $\pm10^{-11}$, and in about half of the cells again with an unchanged input, in a different process environment or as a plain rerun; only launches whose residual histories all differ are counted.
+An outcome is called robust if all these launches agree and marginal if some complete and others fail; with so few launches, this describes the launches made and is not a probability.
+Of the 40 Aitken and IQN-ILS cells of the map, 15 complete in every launch, 20 fail in every launch and 5 are marginal.
+The time of failure varies between launches, and where every launch completes the trough displacement varies by at most $0.05\%$, so trough errors are quoted as ranges.
+The quasi-monolithic runs of the same studies were launched three or four times, with the Young's modulus of the wall changed by the same relative amounts: the outcome and the trough are the same in every launch, but the mean number of Newton iterations per step varies by up to $3.3\%$ and that of the Krylov iterations by up to $5.4\%$ in a cell.
+The IQN-ILS runs of the half-cylinder (Section~\ref{sec:blob_m}) were launched twice, with the same outcomes.
+All other runs of this section and of Section~\ref{sec:robustness}, including every Robin--Neumann run and all runs of the ring, the pulsatile tube and the cavity, are single launches, whose sensitivity to round-off was not tested.
 
 \paragraph{Provenance and data.}
 Each run records the solids4foam commit, the OpenFOAM, PETSc and HYPRE versions, compiler and flags, host and CPU model, process count and full PETSc options.
@@ -122,65 +136,66 @@ Figure~\ref{fig:ring_field_m} shows the pressure of the $n = 2$ mode at the stro
 
 \paragraph{Measured.}
 We measure the error of the wet frequency, the error of the wet/dry frequency ratio, the amplitude loss per period, and the iteration counts and times.
-IQN-ILS and Robin--Neumann are run on the same meshes and time steps for comparison, with the strict convergence test and without reuse of earlier time steps in IQN-ILS.
-The ring encloses its fluid, and on an enclosed fluid domain the partitioned (pressure-correction) solver cannot use the acceleration term of the normal momentum equation as the interface pressure gradient: the prescribed gradient enters the pressure equation as a wall flux, which an enclosed domain cannot discharge~\citep{solids4foamIssue721}.
-On the ring, IQN-ILS therefore keeps a zero normal pressure gradient on the interface, and Robin--Neumann its Robin condition.
+IQN-ILS and Robin--Neumann are run for comparison on the same meshes and time steps, Robin--Neumann at the strong level on the factor-2 mesh only, with the strict convergence test and with IQN-ILS reusing the modes of the ten previous time steps.
+IQN-ILS takes the interface pressure gradient from the normal momentum equation, as the quasi-monolithic coupling does (Section~\ref{sec:fluid_differences}), and Robin--Neumann uses its Robin condition.
+The IQN-ILS runs are repeated with a zero normal pressure gradient on the interface, to show how much of their error comes from this condition.
 
 \begin{figure}[htbp]
 	\centering
 	\includegraphics[width=0.85\textwidth]{figures/ringAddedMass-accuracy}
-	\caption{Ring added-mass problem. (a) Error of the wet/dry frequency ratio against the mesh refinement factor at 100 steps per period, quasi-monolithic (QM, filled) and IQN-ILS (open), for the three added-mass levels. IQN-ILS uses a zero normal interface pressure gradient, the quasi-monolithic coupling the gradient from the normal momentum equation; the quasi-monolithic coupling with a zero gradient is shown in Figure~\ref{fig:ring_pressure_condition}. (b) Amplitude loss per period against steps per period on the factor-2 mesh, strong level, with the dry ring.}
+	\caption{Ring added-mass problem. (a) Error of the wet/dry frequency ratio against the mesh refinement factor at 100 steps per period, quasi-monolithic (QM, filled) and IQN-ILS (open), for the three added-mass levels, both with the interface pressure gradient from the normal momentum equation, and IQN-ILS with a zero normal gradient at the strong level (grey); the quasi-monolithic coupling with a zero gradient is shown in Figure~\ref{fig:ring_pressure_condition}. (b) Amplitude loss per period against steps per period on the factor-2 mesh, strong level, with the dry ring; the curves of the dry ring, QM, IQN-ILS and Robin--Neumann almost coincide.}
 	\label{fig:ring_accuracy}
 \end{figure}
-% Data: paper-data/ring_monolithic_{mesh,runs}.csv (paper-fsi-verification ring-monolithic, ff150e4); script figures/scripts/ring_accuracy.py.
+% Data: paper-data/bceb6df05/ring_studies.csv (scripts/summarise.py there); script figures/scripts/ring_accuracy.py.
 
-% Data: rerun 17 Nov 2026 on solids4foam 9e6d1bfb2 (Mac Studio, serial, 3 repeats, strict test,
-% IQN-ILS couplingReuse 0, zero-gradient interface pressure for IQN-ILS): claude-runs/prerun671/
-% ring_accuracy_runs.csv (scripts/ring_accuracy.py). Ratio errors and losses identical to the earlier
-% MeluXina runs (Mx 5400191, a421f063d) to the printed digits.
-% Time: median ExecutionTime/step of the three repeats.
-% (paper-fsi-verification ring-monolithic, ringAddedMass_monolithic_runs.csv).
+% TIMING PENDING (January, bceb6df05): the Time/step column is from the earlier runs of 17 Nov 2026 (Mac Studio, three
+% repeats; IQN-ILS without reuse and with a zero gradient; Robin--Neumann with 46.5/38.2/11.7 iterations per step), not from
+% the runs that give the other columns.
 \begin{table}[htbp]
 	\centering
-	\caption{Ring added-mass problem, strong level ($m^{*} = 10.08$), factor-2 mesh, four periods, serial runs (one process). Iterations: Newton iterations (quasi-monolithic) or coupling iterations (partitioned) per step. Time: median solver time per step of three repeats, on one core of a workstation (Apple M1 Ultra). Ratio error: error of the wet/dry frequency ratio against the exact value.}
+	\caption{Ring added-mass problem, strong level ($m^{*} = 10.08$), factor-2 mesh, four periods, serial runs (one process). IQN-ILS and the quasi-monolithic coupling take the interface pressure gradient from the normal momentum equation, except in the rows marked zero gradient. Iterations: Newton iterations (quasi-monolithic) or coupling iterations (partitioned) per step. Time: median solver time per step of three repeats, on one core of a workstation (Apple M1 Ultra). Ratio error: error of the wet/dry frequency ratio against the exact value.}
 	\label{tab:ring_cost}
 	\setlength{\tabcolsep}{3pt}
 	\begin{tabular}{lrrrrr}
 		\toprule
 		Coupling & Steps/period & Iterations/step & Time/step (s) & Ratio error (\%) & Loss/period (\%) \\
 		\midrule
-		Quasi-monolithic & 25 & 2.0 & 0.22 & $-0.0070$ & 2.57 \\
+		Quasi-monolithic & 25 & 2.0 & 0.22 & $-0.0069$ & 2.57 \\% TIMING PENDING (January, bceb6df05): 0.22, 0.20, 0.19
 		 & 50 & 2.0 & 0.20 & $-0.0052$ & 0.36 \\
 		 & 100 & 2.0 & 0.19 & $-0.0035$ & 0.048 \\
-		IQN-ILS & 25 & 4.2 & 0.30 & $+0.126$ & 3.77 \\
-		 & 50 & 5.1 & 0.33 & $+0.101$ & 1.50 \\
-		 & 100 & 5.2 & 0.31 & $+0.033$ & 1.15 \\
-		Robin--Neumann & 25 & 46.5 & 2.31 & $-0.0058$ & 2.59 \\
-		 & 50 & 38.2 & 1.51 & $-0.0085$ & 0.38 \\
-		 & 100 & 11.7 & 0.47 & $-0.0085$ & 0.063 \\
+		IQN-ILS & 25 & 3.1 & 0.30 & $-0.0061$ & 2.59 \\% TIMING PENDING (January, bceb6df05): 0.30, 0.33, 0.31
+		 & 50 & 3.1 & 0.33 & $-0.0088$ & 0.38 \\
+		 & 100 & 2.8 & 0.31 & $-0.0089$ & 0.063 \\
+		Robin--Neumann & 25 & 16.3 & 2.31 & $-0.0058$ & 2.59 \\% TIMING PENDING (January, bceb6df05): 2.31, 1.51, 0.47
+		 & 50 & 20.7 & 1.51 & $-0.0085$ & 0.38 \\
+		 & 100 & 9.8 & 0.47 & $-0.0085$ & 0.063 \\
+		\midrule
+		IQN-ILS, zero gradient & 25 & 3.1 & -- & $+0.126$ & 3.77 \\
+		 & 50 & 3.1 & -- & $+0.101$ & 1.50 \\
+		 & 100 & 2.8 & -- & $+0.033$ & 1.15 \\
 		\bottomrule
 	\end{tabular}
 \end{table}
 
-On the factor-2 mesh every quasi-monolithic step converges in two Newton iterations at every added-mass level and time step; at the strong level it needs 20--22 Krylov iterations per Newton iteration, and a step costs 0.6--0.7 times as much as an IQN-ILS step at every time step (Table~\ref{tab:ring_cost}).
-IQN-ILS has a ratio error of $0.03$--$0.13\%$ and an amplitude loss above those of the other two couplings, which agree with each other in both quantities.
-Robin--Neumann reaches the same accuracy as the quasi-monolithic coupling, but its coupling iterations grow with the time step, so that it is 2.5 to 10 times as expensive and, unlike the other two, becomes more expensive per period as the time step grows.
+On the factor-2 mesh the quasi-monolithic coupling needs two Newton iterations per step at 50 and 100 steps per period at every added-mass level, and 2.0--2.6 on average, at most three, at 25 steps per period; at the strong level it needs 25--30 Krylov iterations per Newton iteration (Table~\ref{tab:ring_cost}).
+IQN-ILS needs about three coupling iterations per step at the strong level, close to the number at which the two couplings cost the same (Section~\ref{sec:accuracy_cost_discussion}).
+% TIMING PENDING (January, bceb6df05): "a step costs 0.6--0.7 times as much as an IQN-ILS step at every time step".
+Robin--Neumann reaches the same accuracy but needs 10--21 coupling iterations per step, and is the most expensive of the three.
+% TIMING PENDING (January, bceb6df05): "2.5 to 10 times as expensive" (Robin--Neumann against quasi-monolithic).
+With the same pressure condition the errors of the three couplings are close: at the strong level the ratio errors are $0.003$--$0.009\%$ in magnitude and the losses agree to within $0.03\%$ of the amplitude at every time step, and IQN-ILS and Robin--Neumann, which share the fluid and solid solvers, differ by less than $4\times10^{-4}\%$ in the ratio.
 
 Under mesh refinement at 100 steps per period, the ratio error of the quasi-monolithic coupling falls faster than second order at every added-mass level (observed orders 3.2--3.3 at the strong level, 3.3--4.1 at the moderate level and higher at the weak level), to below $4\times10^{-4}\%$ on the factor-4 mesh (Figure~\ref{fig:ring_accuracy}a), as the shared solid and temporal errors cancel in the ratio.
-The IQN-ILS ratio error converges at order 1.8--1.9 and is 25 to 600 times larger on the factor-4 mesh.
-The coupling adds no measurable damping.
-At the strong level, the quasi-monolithic amplitude loss per period equals that of the dry ring to within $0.004\%$ of the amplitude at every time step (Figure~\ref{fig:ring_accuracy}b).
+The IQN-ILS ratio error converges at orders 2.3--2.5, and on the factor-4 mesh it is $1.8\times10^{-3}\%$ at the strong level, 5 times that of the quasi-monolithic coupling (10 times at the moderate level and 37 times at the weak level, where both errors are below $10^{-3}\%$).
+Neither coupling adds measurable damping.
+At the strong level, the quasi-monolithic amplitude loss per period equals that of the dry ring to within $0.004\%$ of the amplitude at every time step on the factor-2 mesh (Figure~\ref{fig:ring_accuracy}b), and the IQN-ILS loss to within $0.02\%$.
 The loss is therefore the BDF2 damping of the ring itself, which falls by a factor of 7--8 per halving of the time step.
-On all three meshes and levels at 100 steps per period, the wet and dry losses differ by at most $0.08\%$ of the amplitude, whereas IQN-ILS adds $0.06$ to $2.1\%$ to the loss.
+On all three meshes and levels at 100 steps per period, the wet and dry losses differ by at most $0.08\%$ of the amplitude with the quasi-monolithic coupling and $0.05\%$ with IQN-ILS.
 
-These differences between the quasi-monolithic and IQN-ILS solutions are not an effect of the coupling algorithm alone: the couplings converge to the solutions of different discrete problems, which differ in the interface pressure condition and in the fluid discretisation (Section~\ref{sec:consistency_partitioned}), whereas the strict coupling test keeps the iterative error well below these differences (Section~\ref{sec:protocol}).
-The quasi-monolithic runs with a zero normal pressure gradient (Section~\ref{sec:interface_comparison}) separate the interface condition.
-With the same zero gradient, the excess loss over the dry ring of IQN-ILS is $8$--$11\%$ smaller than that of the quasi-monolithic coupling on every mesh at the moderate and strong levels ($2.1$, $1.1$ and $0.60\%$ against $2.3$, $1.2$ and $0.65\%$ at the strong level), consistent with the added damping of IQN-ILS coming predominantly from the interface pressure condition.
-The frequency errors do not match in the same way: with a zero gradient the quasi-monolithic ratio error is negative and first order ($-0.11\%$ on the factor-4 mesh at the strong level), that of IQN-ILS positive and nearly second order ($+0.009\%$), so for the frequency the interface condition interacts with the fluid discretisation, here the segregated pressure-correction solver against the coupled residual, and the available runs do not separate the two.
-Robin--Neumann, which uses the same partitioned fluid solver but its Robin interface condition, agrees with the quasi-monolithic coupling in both quantities. The larger error of IQN-ILS on the ring is therefore mainly a property of the partitioned solver with the interface pressure condition available to it on an enclosed domain, not of Dirichlet--Neumann coupling as such.
-% Recorded before the tag (stale, for orientation only; ringAddedMass
-% verification/README.md lines 319-371): 2.00 Newton iterations per step at
-% every level and step; amplitude loss equal to the dry ring's.
+The interface pressure condition decides the accuracy of IQN-ILS on this case.
+With a zero normal gradient, and nothing else changed, its coupling iterations stay the same, but its ratio error is 3 to 7 times larger at 100 steps per period, and 11 to 30 times at 25 and 50, and its amplitude loss exceeds that of the dry ring by $0.06$ to $2.1\%$ per period (Table~\ref{tab:ring_cost}, Figure~\ref{fig:ring_accuracy}).
+The normal-momentum condition thus removes most of the difference in accuracy between IQN-ILS and the quasi-monolithic coupling, which with a zero gradient would appear as an error of the partitioned coupling.
+The quasi-monolithic runs with a zero gradient (Section~\ref{sec:interface_comparison}) show the same added damping: the excess loss of IQN-ILS over the dry ring is $8$--$11\%$ smaller than theirs on every mesh at the moderate and strong levels ($2.1$, $1.1$ and $0.60\%$ against $2.3$, $1.2$ and $0.65\%$ at the strong level), so the damping belongs to the pressure condition and not to the coupling algorithm.
+The frequency errors with a zero gradient do not match in the same way: that of the quasi-monolithic coupling is negative and first order ($-0.11\%$ on the factor-4 mesh at the strong level), that of IQN-ILS positive and nearly second order ($+0.009\%$), so for the frequency the pressure condition interacts with the fluid discretisation, here the segregated pressure-correction solver against the coupled residual (Section~\ref{sec:consistency_partitioned}).
 
 %%--------------------------------------------------------------------------------------------------------------------%%
 \subsection{Pulsatile compliant tube}\label{sec:womersley_m}
@@ -219,9 +234,7 @@ The partitioned runs of that study need a flux-consistent treatment of the tube 
 We measure the errors and observed orders in space and time of the quantities in Table~\ref{tab:womersley_m}, together with the Newton and Krylov iterations of the quasi-monolithic coupling and the coupling iterations of the partitioned couplings.
 The differences between the quasi-monolithic and partitioned solutions are discussed in Section~\ref{sec:womersley_consistency}.
 
-% Data: evidence/m-runs-a-rfix:paper-data/campaign/m-runs-a-rfix/qois.csv (build 1252bd2e5, R-fix);
-% orders from successive differences of the values. Velocity-profile row: reduced-amplitude
-% series Mx 5411305 (a421f063d), solids4foam#650 (see sectionConsistency.tex).
+% Data: paper-data/bceb6df05/womersley.csv; orders from successive differences of the values.
 \begin{table}[htbp]
 	\centering
 	\small
@@ -232,25 +245,25 @@ The differences between the quasi-monolithic and partitioned solutions are discu
 		\toprule
 		Quantity & Space & Time 50/100/200 & Time 100/200/400 & Error, factor 4 \\
 		\midrule
-		Velocity profile (max.)$^{c}$ & 1.78 & --$^{a}$ & 1.93 & $1.2\times10^{-3}$ \\
-		Flow-rate amplitude & 2.06 & 2.03 & 2.01 & $-3.4\times10^{-4}$ \\
-		Flow-rate phase & 1.92 & 1.86 & 1.93 & $8.4\times10^{-5}$ \\
-		Wall displacement amplitude & 1.98 & 1.96 & 1.99 & $-3.5\times10^{-4}$ \\
-		Wall displacement phase & 1.46 & 2.14 & 2.07 & $-1.2\times10^{-3}$ \\
-		Wave speed & 2.00 & 1.94 & 1.98 & $-6.0\times10^{-6}$ \\
-		Attenuation & --$^{b}$ & 2.11 & 2.06 & $-1.9\times10^{-3}$ \\
-		Pressure amplitude & 2.37 & --$^{a}$ & 1.88 & $1.5\times10^{-3}$ \\
+		Velocity profile (max.)$^{c}$ & 1.78 & --$^{a}$ & 1.87 & $1.3\times10^{-3}$ \\
+		Flow-rate amplitude & 2.06 & 2.08 & 2.39 & $-4.2\times10^{-4}$ \\
+		Flow-rate phase & 1.91 & 1.85 & 1.87 & $8.7\times10^{-5}$ \\
+		Wall displacement amplitude & 1.97 & 1.95 & 1.89 & $-4.5\times10^{-4}$ \\
+		Wall displacement phase & 1.49 & 2.17 & 2.29 & $-1.3\times10^{-3}$ \\
+		Wave speed & 1.97 & 1.94 & 1.96 & $-1.1\times10^{-5}$ \\
+		Attenuation & --$^{b}$ & 2.16 & 2.52 & $-2.4\times10^{-3}$ \\
+		Pressure amplitude & 2.41 & --$^{a}$ & --$^{a}$ & $1.5\times10^{-3}$ \\
 		\bottomrule
 	\end{tabular}
 
 	\smallskip
-	{\footnotesize $^{a}$ change between 100 and 200 steps per period below $2\times10^{-5}$, so no order is formed. $^{b}$ the error changes by less than $15\%$ between meshes and not monotonically. $^{c}$ all amplitudes reduced tenfold (every exact amplitude scales by exactly $0.1$, while the wavenumber and the Womersley number are unchanged), error relative to the scaled exact peak; at full amplitude the error near the wall is limited by the $8\times10^{-4}$ ambiguity of the linearised reference (Section~\ref{sec:womersley_consistency}).}
+	{\footnotesize $^{a}$ change between 100 and 200 steps per period of $2\times10^{-5}$ or less, so no order is formed. $^{b}$ the error changes by less than $10\%$ between meshes, by increments that grow with refinement. $^{c}$ all amplitudes reduced tenfold (every exact amplitude scales by exactly $0.1$, while the wavenumber and the Womersley number are unchanged), error relative to the scaled exact peak; at full amplitude the linearised reference is ambiguous by up to $9\times10^{-4}$ near the wall (Appendix~\ref{app:womersley_profile}).}
 \end{table}
 
-Every quantity converges at second order in time (Table~\ref{tab:womersley_m}), and the flow rate, the wall displacement amplitude, the wave speed and the pressure at second order in space (the velocity profile, at a tenfold reduced amplitude, at 1.78), with every quasi-monolithic step converging in two Newton iterations and 23--28 Krylov iterations per Newton iteration; the partitioned runs need 15--16 (IQN-ILS) and 11--18 (Robin--Neumann) coupling iterations per step at the strict test.
-The wall displacement phase and the attenuation are the exceptions: their errors fall only from $2.4$ to $1.2\times10^{-3}\,\mathrm{rad}$ and from $0.23\%$ to $0.19\%$ between the factor-1 and factor-4 meshes, and about $1.2\times10^{-3}\,\mathrm{rad}$ and $0.15\%$ remain on the factor-2 mesh when the time step is extrapolated to zero.
-Robin--Neumann shows the same phase and attenuation to within $5\times10^{-5}\,\mathrm{rad}$ and $3\times10^{-4}$ (Section~\ref{sec:womersley_consistency}), so this error is common to both couplings, not caused by the coupling; the partitioned study of \citet{CardiffFSIVerification2026} finds the same wall-phase order (1.40) and the same attenuation error ($-2\times10^{-3}$ on every mesh and time step), the latter at the accuracy limit of the linear reference theory.
-With all amplitudes reduced tenfold, both errors fall to less than half on the factor-4 mesh at 200 steps per period, to $4.9\times10^{-4}\,\mathrm{rad}$ and $0.10\%$; this amplitude dependence is expected of a limit of the linear reference.
+Every quantity for which an order can be formed converges at about second order in time (Table~\ref{tab:womersley_m}), and the flow rate, the wall displacement amplitude, the wave speed and the pressure at about second order in space (the velocity profile, at a tenfold reduced amplitude, at 1.78), with every quasi-monolithic step converging in two Newton iterations and 26--42 Krylov iterations per Newton iteration; the partitioned runs need 13--16 (IQN-ILS) and 11--18 (Robin--Neumann) coupling iterations per step at the strict test.
+The wall displacement phase and the attenuation are the exceptions: their errors fall only from $2.5$ to $1.3\times10^{-3}\,\mathrm{rad}$ and from $0.27\%$ to $0.24\%$ between the factor-1 and factor-4 meshes, and about $1.4\times10^{-3}\,\mathrm{rad}$ and $0.22\%$ remain on the factor-2 mesh when the time step is extrapolated to zero.
+Robin--Neumann shows the same phase and attenuation to within $3\times10^{-4}\,\mathrm{rad}$ and $7\times10^{-4}$ (Section~\ref{sec:womersley_consistency}), so most of this error is common to both couplings; the partitioned study of \citet{CardiffFSIVerification2026} finds a similar wall-phase order (1.40) and attenuation error ($-2\times10^{-3}$ on every mesh and time step), the latter at the accuracy limit of the linear reference theory.
+With all amplitudes reduced tenfold, both errors fall to less than half on the factor-4 mesh at 200 steps per period, to $5.0\times10^{-4}\,\mathrm{rad}$ and $0.10\%$; this amplitude dependence is expected of a limit of the linear reference.
 These runs were not timed under the protocol of Section~\ref{sec:protocol}, so their times are not reported.
 
 %%--------------------------------------------------------------------------------------------------------------------%%
@@ -270,8 +283,7 @@ The normal pressure gradient of Equation~\eqref{eqn:interface_pressure_gradient}
 % arm of Allverify --study nonconformal, --levels moderate,strong.
 The moderate and strong levels are run on mesh factors 1, 2 and 4 at 100 steps per period.
 
-% Data: paper-data/ring_pressure_condition.csv (evidence/m-runs-a-rfix qois.csv, runs 1a and 1b, solids4foam 1252bd2e5);
-% figure: figures/scripts/ring_pressure_condition.py.
+% Data: paper-data/bceb6df05/ring_studies.csv; figure: figures/scripts/ring_pressure_condition.py.
 \begin{figure}[htbp]
 	\centering
 	\includegraphics[width=\linewidth]{figures/ringAddedMass-pressure-condition.pdf}
@@ -279,7 +291,7 @@ The moderate and strong levels are run on mesh factors 1, 2 and 4 at 100 steps p
 	\label{fig:ring_pressure_condition}
 \end{figure}
 
-With a zero normal pressure gradient the ratio error converges at first order, observed orders 0.74 and 0.88 at the moderate level and 0.75 and 0.89 at the strong level, and is 300 to 600 times larger on the factor-4 mesh than with the normal-momentum gradient ($0.059\%$ and $0.108\%$, against $9\times10^{-5}\%$ and $4\times10^{-4}\%$; Figure~\ref{fig:ring_pressure_condition}a).
+With a zero normal pressure gradient the ratio error converges at first order, observed orders 0.74 and 0.88 at the moderate level and 0.75 and 0.89 at the strong level, and is 300 to 650 times larger on the factor-4 mesh than with the normal-momentum gradient ($0.059\%$ and $0.108\%$, against $9\times10^{-5}\%$ and $4\times10^{-4}\%$; Figure~\ref{fig:ring_pressure_condition}a).
 The zero gradient also damps the coupled vibration: the amplitude loss per period exceeds that of the dry ring by $1.3$, $0.66$ and $0.34\%$ of the amplitude at the moderate level and by $2.3$, $1.2$ and $0.65\%$ at the strong level on the three meshes, halving with each refinement, whereas with the normal-momentum gradient the wet and dry losses differ by at most $0.08\%$ of the amplitude (Figure~\ref{fig:ring_pressure_condition}b).
 On a moving interface the normal momentum equation gives a pressure gradient that accelerates the fluid with the wall; a zero gradient neglects it when the pressure is extrapolated to the interface, so the interface pressure, and with it the added-mass force on the solid, carries an error proportional to the wall acceleration and to the size of the cells next to the interface, which grows with the added mass and falls at first order under refinement.
 The interface pressure condition therefore strongly influences both the frequency and the damping of the coupled vibration.
@@ -293,8 +305,7 @@ The ring is computed with solid interface meshes coarser and finer than the flui
 % linearGeometryVelocity, so useUndeformedArea is not needed.
 The total interface force transferred is logged on both sides of the interface at every step.
 
-% Data: paper-data/ring_nonconformal.csv (MeluXina 5407040, a421f063d, interfaceFluxDiagnostics yes; ratios
-% identical to the R-fix 1c runs at 1252bd2e5); figure: figures/scripts/ring_nonconformal.py.
+% Data: paper-data/bceb6df05/ring_studies.csv; figure: figures/scripts/ring_nonconformal.py.
 % The code logs the force balance only, not the interface power.
 \begin{figure}[htbp]
 	\centering
@@ -307,9 +318,9 @@ With the conservative transfer the total force on the solid equals that of the f
 With interpolated traction the imbalance is $3$--$9\times10^{-5}$ and does not decrease with refinement.
 This imbalance is dominated by a geometric mismatch rather than by the interpolation.
 The solid is geometrically linear, so the interpolated traction is integrated over the undeformed solid face areas without conversion to the deformed configuration, whereas the fluid mesh moves with the interface and the fluid force is integrated over the deformed faces.
-The same imbalance therefore appears on a conformal interface with a direct face-to-face map, to within $10\%$ on the factor-2 and factor-4 meshes ($2$--$3\times10^{-5}$ at the strong level, $5$--$8\times10^{-5}$ at the moderate level).
+The same imbalance therefore appears on a conformal interface with a direct face-to-face map, to within $10\%$ on the factor-2 and factor-4 meshes (about $3\times10^{-5}$ at the strong level and $8\times10^{-5}$ at the moderate level).
 The conservative transfer removes it by construction, because it transfers forces rather than tractions, so the force balance alone does not compare the accuracy of the two transfers on this case.
-The frequency ratio does, and the two transfers give nearly the same result: the interpolated and conservative ratios differ by at most $2.6\times10^{-5}$ relative on every mesh and level, neither being systematically closer to the exact value, and on the factor-4 mesh the ratio error on a non-conformal interface is $1.9\times10^{-5}$ or less, against $4\times10^{-6}$ or less on the conformal interface (Figure~\ref{fig:ring_nonconformal}b).
+The frequency ratio does, and the two transfers give nearly the same result: the interpolated and conservative ratios differ by at most $2.5\times10^{-5}$ relative on every mesh and level, neither being systematically closer to the exact value, and on the factor-4 mesh the ratio error on a non-conformal interface is $1.9\times10^{-5}$ or less, against $4\times10^{-6}$ or less on the conformal interface (Figure~\ref{fig:ring_nonconformal}b).
 On this case the benefit of the conservative transfer is thus its exact force balance; no systematic gain in accuracy is observed.
 
 Although not shown here, two further ingredients were found to be important during the development of the method: the interface force must enter the velocity solid at the current iterate rather than lagged by one step, which otherwise increased the amplitude loss per period of the ring more than tenfold, and the viscous traction must be evaluated consistently with the discrete viscous wall flux of the fluid momentum equation, which otherwise lowered the observed spatial order of the steady half-cylinder displacement of Section~\ref{sec:blob_m}.

@@ -19,9 +19,8 @@ It is a consistency check between two formulations that share much of their impl
 % items D1-D17, condensed; every entry rechecked on 17 Nov 2026 against the run files of the cavity
 % (timing-ma tm-cav-{qm,aitken}-L1-r1, a421f063d; Mx p201287/philip/qm-a421/runs/timing-ma.tar) and the
 % pulsatile-tube tutorial variants on feature-petsc-snes-quasi-monolithic: convection unlimited
-% linearUpwind grad(U) (cavity) and Gauss linear (tube) in both couplings; interface p zeroGradient
-% (Aitken, cavity), movingWallPressure (IQN-ILS, tube; reruns on 9e6d1bfb2, 17 Nov 2026), elasticWallPressure
-% (Robin-Neumann), fixedGradient set by the coupling (QM);
+% linearUpwind grad(U) (cavity) and Gauss linear (tube) in both couplings; interface p movingWallPressure with its viscous
+% term (Aitken, IQN-ILS), elasticWallPressure with its viscous term (Robin-Neumann), normal momentum equation (QM);
 % partitioned mesh motion velocityLaplacian, quadratic inverseDistance; QM solids4foamSolidModel.
 
 The two couplings share the solid discretisation, including the face interpolation of the stresses and the solid stabilisation, and the form of the interface traction, including the transpose part of the viscous stress (Section~\ref{sec:interface_conditions}).
@@ -30,12 +29,13 @@ They differ in the fluid and at the interface (Table~\ref{tab:discretisation_dif
 In the fluid, the Newton solver adds the Rhie--Chow stabilisation to the continuity residual and builds the continuity flux from the interpolated velocity that also convects momentum, whereas the pressure-correction solver imposes continuity on the flux corrected by the pressure equation.
 At the interface they differ in the pressure condition, the source of the wall velocity and the fluid mesh motion.
 
-Each coupling is run with the settings for which it was developed and tested: the partitioned couplings use those of the verification study~\citep{CardiffFSIVerification2026}, so that their results are those reported there, and the quasi-monolithic coupling those of Section~\ref{sec:numerical_methods}.
+Each coupling is run with the settings for which it was developed and tested: the partitioned couplings use those of the verification study~\citep{CardiffFSIVerification2026}, except for the interface pressure condition below, and the quasi-monolithic coupling those of Section~\ref{sec:numerical_methods}.
 Where a choice is not tied to the coupling, the same choice is made in both: the convection scheme, the gradient scheme and, in this section, the linear interpolation of the velocity in the continuity flux.
 Two choices still differ.
-The interface pressure gradient comes from the normal momentum equation in both couplings, as a cell-centred interface condition that is not specific to the coupling, but in different forms: the quasi-monolithic coupling uses the full gradient of Equation~\eqref{eqn:interface_pressure_gradient}, and the partitioned Dirichlet--Neumann couplings (Aitken, IQN-ILS) its acceleration term only, $\hat{\bb{n}}_f\cdot(\bb{\nabla}p)_f = -\hat{\bb{n}}_f\cdot(\partial\bb{v}/\partial t)_f$, without the viscous terms, which the pressure-correction solver used here does not provide~\citep{solids4foamIssue721}; Robin--Neumann coupling uses its Robin condition.
-On the steady cavity the wall acceleration vanishes at convergence, so the acceleration term is zero and the Aitken runs use a zero normal gradient, which gives the same steady solution.
-Elsewhere the partitioned Dirichlet--Neumann runs use the acceleration term on the collapsible channel and the Turek--Hron FSI3 benchmark (Section~\ref{sec:fsi3_m}), and a zero normal gradient on the enclosed ring, the elastic half-cylinder and the Hessenthaler flap (Sections~\ref{sec:ring_m}, \ref{sec:blob_m} and~\ref{sec:hessenthaler_m}).
+The interface pressure gradient comes from the normal momentum equation in both couplings, as a cell-centred interface condition that is not specific to the coupling, but in slightly different forms: both use the wall acceleration and the viscous terms of Equation~\eqref{eqn:interface_pressure_gradient}, but the quasi-monolithic coupling evaluates the viscous terms in the fluid cell next to the interface, and the partitioned Dirichlet--Neumann couplings (Aitken, IQN-ILS) at the interface faces, at the current iterate of the pressure-correction solution~\citep{solids4foamIssue721}; Robin--Neumann coupling uses its Robin condition with the same viscous terms.
+This condition is used for the partitioned Dirichlet--Neumann runs on the ring, the pulsatile tube, the flexible-bottom cavity, the collapsible channel and the elastic half-cylinder; for the ring, the cavity and the half-cylinder, runs with a zero normal gradient are given for comparison.
+On the steady cavity the wall acceleration vanishes at convergence, and a zero gradient, which also omits the viscous terms, changes the steady displacement by at most $0.011\%$ on levels 1--3; on the ring the condition decides the accuracy (Section~\ref{sec:ring_m}).
+The Turek--Hron FSI3 runs (Section~\ref{sec:fsi3_m}) use the acceleration term only, and those of the Hessenthaler flap (Section~\ref{sec:hessenthaler_m}) a zero normal gradient.
 The quasi-monolithic method was developed with the pseudo-solid mesh motion of Section~\ref{sec:fluid_mesh_motion} and the partitioned couplings with a Laplacian mesh motion, although either coupling can use either mesh motion.
 Every difference in Table~\ref{tab:discretisation_differences} is a consistent discretisation difference, expected to vanish under mesh and time-step refinement, and the two cases below test whether it does.
 
@@ -57,7 +57,7 @@ Every difference in Table~\ref{tab:discretisation_differences} is a consistent d
 		\addlinespace
 		Pressure--velocity coupling & Rhie--Chow stabilisation term in the residual & PISO flux correction & $O(h^2)$ \\
 		\addlinespace
-		Interface pressure & normal gradient from the normal momentum equation: wall acceleration and viscous terms & acceleration term only (IQN-ILS on the tube; Robin condition for Robin--Neumann); zero gradient (Aitken on the steady cavity) & $O(h)$ in the wall pressure where an omitted term is non-zero: the viscous term (both cases, also at steady state) and the wall acceleration (cavity, transient only) \\
+		Interface pressure & normal gradient from the normal momentum equation: wall acceleration and viscous terms & the same terms (as part of the Robin condition for Robin--Neumann), with the viscous terms evaluated at the wall faces instead of in the adjacent cell & $O(h^2)$ in the wall pressure, from the different evaluation of the viscous terms, also at steady state \\
 		\addlinespace
 		Interface velocity and wall flux & solid velocity extrapolated to the face; absolute flux in continuity & BDF2 velocity of the face centres; normal part from the mesh flux & $O(\Delta t^2)$; none at steady state \\
 		\addlinespace
@@ -115,24 +115,23 @@ The steady state is reached by stepping in pseudo-time after the inlet velocity 
 In both, the solid momentum equation contains a velocity-proportional damping term, $\rho_s c_d \bb{v}$ with $c_d = 0.1\,\mathrm{s^{-1}}$, as in the verification study, which accelerates the approach to the steady state without changing it.
 The quasi-monolithic coupling uses BDF2 in the solid and $\Delta t = 0.5\,\mathrm{s}$ on every level, to $t = 300\,\mathrm{s}$.
 The partitioned coupling is Aitken-accelerated Dirichlet--Neumann iteration with the Euler scheme in the solid, as in the verification study, run to $t = 200\,\mathrm{s}$ with the time steps used in that study, halved with each level: $\Delta t = 0.5$, $0.25$, $0.125$ and $0.0625\,\mathrm{s}$ on levels 1--4.
-The smaller steps are needed on the finest level: at $\Delta t = 0.5\,\mathrm{s}$ the partitioned coupling diverges on level 4, and there the pressure-correction fluid solver alone diverges at $\Delta t \geq 0.125\,\mathrm{s}$ (mean Courant number 8).
+The smaller steps are needed on the finest level: in that study, at $\Delta t = 0.5\,\mathrm{s}$, the partitioned coupling diverges on level 4, and there the pressure-correction fluid solver alone diverges at $\Delta t \geq 0.125\,\mathrm{s}$ (mean Courant number 8).
 % Source: solids4foam feature-petsc-snes-quasi-monolithic tutorials/fluidSolidInteraction/cavityFlexibleBottom/verification/README.md
 % lines 64-70 (level 4 diverges at 0.5 with Aitken and IQN-ILS), 137-139 (level 3 converges at 0.25), 303-307 (fluid-only start-up).
-Each Aitken step is iterated until every interface residual measure is below $10^{-5}$ (the strict test of Section~\ref{sec:protocol}); the quasi-monolithic Newton tolerances are those of Table~\ref{tab:solver_settings}.
+Each Aitken step is iterated until every interface residual measure is below $10^{-5}$ (the strict test of Section~\ref{sec:protocol}), with at most 40 iterations; the quasi-monolithic Newton tolerances are those of Table~\ref{tab:solver_settings}.
 The quasi-monolithic coupling uses linear interpolation of the velocity in the continuity flux, as the pressure-correction solver does, so that the two couplings differ only in the items of Table~\ref{tab:discretisation_differences}.
 
 \paragraph{Measured.}
 For each coupling and level we measure the steady vertical displacement $u_y$ of point A and the vertical interface force $F_y$, their relative difference between the couplings and the rate at which it decreases, the iterations per step and the cost of reaching the steady state.
 The cost is the elapsed time until $u_y$(A) stays within $10^{-4}$ (relative) of its final value, estimated pro rata from the median elapsed time of three repeated runs on an exclusive node (Section~\ref{sec:protocol}); it measures the time to solution, not the number of iterations.
-% Data: QM (linear interpolation): MeluXina job 5466793 (p201287), build a421f063d, run dirs (archived in runs.tar)
-% p201136/philip-ma/cavlin/runs.tar (tl-cav-qmlin-L{1..4}-r{1..3}); paper-data/cavity-linear/: the timing-ma case definitions with only
-% interpolate(U) changed to linear, same pinning protocol. Aitken: timing-ma job 5400191 (a421f063d),
-% evidence/m-runs-d:paper-data/campaign/d/timing-ma (timing_ma_summary.md, timing_ma_medians.csv).
-% Pro-rata estimate slightly under-states Aitken, whose early steps need more coupling iterations.
+% Data: paper-data/bceb6df05/cavity.csv.
+% TIMING PENDING (January, bceb6df05): the Cost column is from the earlier protocol timings (MeluXina jobs 5466793 and
+% 5400191; paper-data/cavity-linear), with Aitken at a zero gradient; level 4 was 1.6 there, on four processes, where the
+% Aitken run completed.
 
 \begin{table}[htbp]
 	\centering
-	\caption{Channel flow over a cavity with a flexible bottom: steady $u_y$(A) and $F_y$ (per unit depth) with the quasi-monolithic (QM) and Aitken couplings, their relative difference $(\mathrm{QM} - \mathrm{Aitken})/|\mathrm{Aitken}|$, the iterations per step (Newton iterations for QM, coupling iterations for Aitken) and the cost ratio, the elapsed time to reach the steady state with QM divided by that with Aitken (one process; level 4 four processes). Last row: Richardson extrapolation with $p = 2$ from levels 3 and 4.}
+	\caption{Channel flow over a cavity with a flexible bottom: steady $u_y$(A) and $F_y$ (per unit depth) with the quasi-monolithic (QM) and Aitken couplings, their relative difference $(\mathrm{QM} - \mathrm{Aitken})/|\mathrm{Aitken}|$, the iterations per step (Newton iterations for QM, coupling iterations for Aitken) and the cost ratio, the elapsed time to reach the steady state with QM divided by that with Aitken (one process). Aitken does not complete on level 4. Last row: Richardson extrapolation with $p = 2$ from levels 3 and 4 (quasi-monolithic coupling only).}
 	\label{tab:cavity_m}
 	\small
 	\setlength{\tabcolsep}{3pt}
@@ -142,25 +141,27 @@ The cost is the elapsed time until $u_y$(A) stays within $10^{-4}$ (relative) of
 		\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}
 		Level & QM & Aitken & Diff. (\%) & QM & Aitken & Diff. (\%) & QM & Aitken & QM/Aitken \\
 		\midrule
-		1 & $-0.203577$ & $-0.204568$ & $+0.48$ & $-5.12191$ & $-5.15280$ & $+0.60$ & 1.67 & 4.6 & 2.9 \\
-		2 & $-0.231303$ & $-0.231456$ & $+0.066$ & $-5.23435$ & $-5.23915$ & $+0.092$ & 1.65 & 5.0 & 2.3 \\
-		3 & $-0.238402$ & $-0.238403$ & $+0.0004$ & $-5.25642$ & $-5.25660$ & $+0.0034$ & 1.64 & 4.6 & 1.7 \\
-		4 & $-0.240134$ & $-0.240118$ & $-0.0067$ & $-5.26044$ & $-5.26008$ & $-0.0068$ & 1.66 & 4.2 & 1.6 \\
-		Extrap. & $-0.240711$ & $-0.240690$ & $-0.0090$ & $-5.26177$ & $-5.26124$ & $-0.010$ & & & \\
+		1 & $-0.203584$ & $-0.204593$ & $+0.49$ & $-5.12200$ & $-5.15322$ & $+0.61$ & 1.96 & 4.8 & 2.9 \\% TIMING PENDING (January, bceb6df05): 2.9
+		2 & $-0.231304$ & $-0.231465$ & $+0.070$ & $-5.23436$ & $-5.23917$ & $+0.092$ & 2.06 & 5.0 & 2.3 \\% TIMING PENDING (January, bceb6df05): 2.3
+		3 & $-0.238402$ & $-0.238410$ & $+0.0036$ & $-5.25642$ & $-5.25667$ & $+0.0047$ & 1.75 & 4.8 & 1.7 \\% TIMING PENDING (January, bceb6df05): 1.7
+		4 & $-0.240134$ & failed & -- & $-5.26044$ & failed & -- & 1.72 & -- & -- \\
+		Extrap. & $-0.240712$ & -- & -- & $-5.26177$ & -- & -- & & & \\
 		\bottomrule
 	\end{tabular}
 \end{table}
 
-The two couplings approach each other under refinement (Table~\ref{tab:cavity_m}).
-The difference in $u_y$(A) falls from $0.48\%$ on level 1 to $0.066\%$ on level 2 and below $0.01\%$ on levels 3 and 4, where it changes sign, and that in $F_y$ from $0.60\%$ to $-0.0068\%$ on level 4.
-Between levels 2, 3 and 4 both couplings converge at second order in $u_y$, with ratios of successive changes of 4.10 for the quasi-monolithic coupling and 4.05 for Aitken, and at observed orders of 2.5 and 2.3 in $F_y$; their extrapolated values agree to $0.009\%$ in $u_y$ and $0.010\%$ in $F_y$.
-On the two finest levels the remaining difference is below $0.01\%$ and changes sign, so no rate of decrease can be formed from it.
-If the quasi-monolithic coupling uses the skewness-corrected interpolation in the continuity flux instead (described after Equation~\eqref{eqn:fluid_momentum_residual}), the two couplings no longer discretise the continuity flux in the same way, and the difference in $u_y$(A) falls more slowly, from $0.47\%$ on level 1 to $0.055\%$ on level 4.
-% Skewness-corrected QM values: timing-ma tm-cav-qm-L{1..4} (a421f063d): u_y -0.203601/-0.231044/-0.238200/-0.239986.
+The two couplings approach each other under refinement on the levels that both complete (Table~\ref{tab:cavity_m}).
+The difference in $u_y$(A) falls from $0.49\%$ on level 1 to $0.070\%$ on level 2 and $0.004\%$ on level 3, and that in $F_y$ from $0.61\%$ to $0.005\%$.
+On level 4 the Aitken iteration reaches its limit of 40 iterations and the run fails, at $t = 55.6\,\mathrm{s}$; with a zero interface pressure gradient it fails in the same way, at $t = 76.5\,\mathrm{s}$ (one launch each).
+There is therefore no partitioned solution on level 4, and no extrapolated value to compare.
+Between levels 1, 2 and 3 both couplings converge at second order in $u_y$, with ratios of successive changes of 3.91 for the quasi-monolithic coupling and 3.87 for Aitken, and at an observed order of 2.3 in $F_y$; between levels 2, 3 and 4 the quasi-monolithic coupling gives a ratio of 4.10 in $u_y$ and an order of 2.5 in $F_y$.
+If the quasi-monolithic coupling uses the skewness-corrected interpolation in the continuity flux instead (described after Equation~\eqref{eqn:fluid_momentum_residual}), the two couplings no longer discretise the continuity flux in the same way, and the difference in $u_y$(A) falls more slowly, from $0.48\%$ on level 1 to $0.18\%$ and $0.09\%$ on levels 2 and 3.
 
-The quasi-monolithic coupling needs 1.6--1.7 Newton iterations per step at $\Delta t = 0.5\,\mathrm{s}$ on every level, and Aitken 4.2--5.0 coupling iterations per step at its smaller steps.
-Both reach the steady state at about the same pseudo-time: $u_y$(A) is within $10^{-4}$ of its final value after $167\,\mathrm{s}$ with the quasi-monolithic coupling and after $155$--$174\,\mathrm{s}$ with Aitken, so the different solid time integration and time steps change the time to steady state little.
-Even so, the quasi-monolithic coupling costs 1.6 to 2.9 times as much as Aitken to reach the steady state, the ratio falling with refinement as Aitken's time step falls: a quasi-monolithic step, whose Newton iterations need 25--89 Krylov iterations on average, costs 2.7 to 13 times as much as an Aitken step.
+The quasi-monolithic coupling needs 1.7--2.1 Newton iterations per step at $\Delta t = 0.5\,\mathrm{s}$ on the four levels, and Aitken 4.8--5.0 coupling iterations per step at its smaller steps on levels 1--3.
+Both reach the steady state at about the same pseudo-time: $u_y$(A) is within $10^{-4}$ of its final value after $166$--$168\,\mathrm{s}$ with the quasi-monolithic coupling and after $154$--$172\,\mathrm{s}$ with Aitken, so the different solid time integration and time steps change the time to steady state little.
+Even so, the quasi-monolithic coupling is the more expensive on the levels that both complete, by a factor that falls with refinement as Aitken's time step falls (Table~\ref{tab:cavity_m}): each of its Newton iterations needs 32--72 Krylov iterations on average on levels 1--3 and 163 on level 4.
+% TIMING PENDING (January, bceb6df05): "costs 1.6 to 2.9 times as much as Aitken to reach the steady state"; "a
+% quasi-monolithic step costs 2.7 to 13 times as much as an Aitken step".
 Aitken is used here because it is the partitioned coupling used for this case in the verification study.
 IQN-ILS or Robin--Neumann coupling, not run on this case, are expected to need fewer coupling iterations per step and so to cost less, but to converge to the same partitioned solution, to within the coupling tolerance.
 
@@ -173,24 +174,13 @@ IQN-ILS or Robin--Neumann coupling, not run on this case, are expected to need f
 % run (runs.csv); rerun any result computed with Euler, and say so here.
 % Confirmed 31 Oct 2026: ddt(U) backward in every run used here (runs.csv of evidence/m-runs-a, m-runs-a-rfix, m-runs-wp0).
 %%--------------------------------------------------------------------------------------------------------------------%%
-% Data: QM before the correction = ma-wom-qm-vstno (evidence/m-runs-a) and wp0-wom-qm-vstno-m2n50; after = rf-wom-qm (evidence/m-runs-a-rfix, 1252bd2e5);
-% RN and IQN-ILS: rerun 17 Nov 2026 on solids4foam 9e6d1bfb2 (Mac; strict test, IQN-ILS couplingReuse 0 and
-% movingWallPressure): claude-runs/prerun671/runs/wom (scripts/wom_rerun.py); differences rebuilt with
-% scripts/wom_consistency.py (QM samples copied from MeluXina philip-ma runs-rfix and runs). m2-n50
-% without the transpose term: the earlier difference shifted by the change of the RN value. paper-data/womersley_consistency.csv.
-% A2 (b): before the correction, the monolithic wall radial amplitude differed
-% from Robin-Neumann by -3.2e-4 to -3.5e-4 (relative) on mesh factors 2 and 4
-% at every step, the fluid quantities by 7e-5 or less (production CSVs
-% womersleyTube_results{,_monolithic}.csv at 54a5c6916, pre-#597).
+% Data: paper-data/bceb6df05/womersley.csv, womersley_profiles.csv; figures/scripts/womersley_consistency.py.
 
 In the pulsatile tube of Section~\ref{sec:womersley_m} the wall deforms, which tests the viscous interface traction.
 On a deforming wall the traction includes the transpose part of the viscous stress (Section~\ref{sec:interface_conditions}); the wall flux $\mu\,\partial\bb{v}/\partial n$ of the Laplacian form of the viscous term, which is all that a fluid solver without the transpose term provides, omits $\mu\,\hat{\bb{n}}\cdot(\bb{\nabla}\bb{v})^{T}$, which vanishes on a stationary or rigidly translating wall but not on a deforming one.
 This is a physical traction component, not a discretisation error, so it does not vanish under refinement; for a compliant tube of radius $R$, wall thickness $h$ and angular frequency $\omega$ its size relative to the pressure is about $\mu\omega R/(Eh)$.
 Both couplings include it.
-To show its effect, the quasi-monolithic runs are also made without the transpose term, in both the momentum equation and the traction, so that two forms of the viscous term are compared.
 Both couplings are compared on mesh factors 1, 2 and 4 at 200 steps per period and on 50 to 400 steps per period on the factor-2 mesh.
-% Runs without the transpose term: ma-wom-qm-vstno (evidence/m-runs-a, 85b0c1de6, viscousStressTranspose no,
-% tutorial schemes) and wp0-wom-qm-vstno-m2n50; with it: rf-wom-qm (evidence/m-runs-a-rfix, 1252bd2e5).
 
 \paragraph{Measured.}
 We measure the differences of the quasi-monolithic solution from the Robin--Neumann and IQN-ILS solutions in every quantity of Section~\ref{sec:womersley_m}; the Robin--Neumann minus IQN-ILS difference sets the scale of the spread between the partitioned solutions.
@@ -198,17 +188,13 @@ We measure the differences of the quasi-monolithic solution from the Robin--Neum
 \begin{figure}[htbp]
 	\centering
 	\includegraphics[width=0.85\textwidth]{figures/womersleyTube-consistency}
-	\caption{Pulsatile compliant tube: magnitude of the quasi-monolithic minus Robin--Neumann difference (relative; phase in rad) with the quasi-monolithic traction without (open) and with (filled) the transpose part of the viscous stress, (a) against mesh factor at 200 steps per period and (b) against steps per period on the factor-2 mesh. Grey: the largest IQN-ILS minus Robin--Neumann difference of the four quantities, the partitioned spread.}
+	\caption{Pulsatile compliant tube: magnitude of the quasi-monolithic minus Robin--Neumann difference (relative; phase in rad), (a) against mesh factor at 200 steps per period and (b) against steps per period on the factor-2 mesh. Grey: the largest IQN-ILS minus Robin--Neumann difference of the four quantities, the partitioned spread.}
 	\label{fig:womersley_consistency}
 \end{figure}
 
-Without the transpose term the wall-displacement phase of the quasi-monolithic solution differs from Robin--Neumann by $-3.7$ to $-3.9\times10^{-4}\,\mathrm{rad}$ on factors 2 and 4 at every time step ($-5.1\times10^{-4}$ on factor 1), and the wall amplitude by $-2.3$ to $-2.9\times10^{-4}$ on factors 2 and 4, while the flow rate, wave speed and pressure agree to $8\times10^{-5}$ or better (Figure~\ref{fig:womersley_consistency}): an offset that refinement does not remove, as expected from a traction missing a physical component on a deforming wall.
-With the transpose term the phase difference falls five- to sevenfold, to $(5.7$--$7.2)\times10^{-5}\,\mathrm{rad}$ on factors 2 and 4, and the attenuation difference to $4\times10^{-5}$ on factor 2 and $9\times10^{-5}$ on factor 4.
-The wall-amplitude difference falls to $-0.5$ to $-0.7\times10^{-4}$ on factor 2 and $-1.1\times10^{-4}$ on factor 4, but does not decrease with refinement; it is of the size of the partitioned spread (IQN-ILS minus Robin--Neumann: $-1.8$ to $+1.0\times10^{-4}$ on factors 1 and 2 and $-4.5\times10^{-4}$ on factor 4).
-The velocity profile at mid-length is the one quantity in which the couplings differ by much more than the partitioned spread on every mesh and step: by $6$--$8\times10^{-4}$ of the peak velocity in the second cell from the wall on every mesh and step, against $4$--$8\times10^{-5}$ on the axis, while the flow rate agrees to $4\times10^{-5}$.
-We attribute this difference to where the linearised reference is sampled rather than to either solver: the linearised exact solution does not fix whether it applies at the undeformed or at the current position of a point, and the two mesh-motion solvers place the near-wall cell centres differently (Appendix~\ref{app:womersley_profile}).
-With all amplitudes reduced tenfold this ambiguity falls tenfold, the two couplings give the same velocity profile, and its quasi-monolithic error converges at close to second order.
-% Diagnosis and fluid-only tests: solids4foam#650 (comment 6568579038, Mx 5410435-5411184, a421f063d).
-% Superseded explanation (fluid discretisation) removed 2 Nov 2026; stiff-wall test Mx 5407376 kept only as consistent (its ends use the soft-tube exact data).
-% Diagnosis: paper-data/womersley_profile_diag.{md,py}; stiff-wall test: QM Mx 5407376 (run dirs Mx qm-a421/runs/wom-wall),
-% RN rerun 17 Nov 2026 on 9e6d1bfb2 (claude-runs/prerun671 runs/womwall-e1{,000}; scripts/wom_wall_compare.py).
+The quasi-monolithic and Robin--Neumann solutions differ by small amounts that refinement does not remove (Figure~\ref{fig:womersley_consistency}).
+On factors 2 and 4, at every time step, the wall amplitude differs by $-1.7$ to $-2.2\times10^{-4}$, the wall phase by $-1.0$ to $-1.7\times10^{-4}\,\mathrm{rad}$, the flow-rate amplitude by $-0.9$ to $-1.4\times10^{-4}$ and the attenuation by $-3$ to $-6\times10^{-4}$, while the flow-rate phase, the wave speed and the pressure agree to $7\times10^{-5}$ or better; on the factor-4 mesh these differences are $8$--$45\%$ of the errors of Table~\ref{tab:womersley_m}.
+For the wall phase and the attenuation they are of the size of the partitioned spread (IQN-ILS minus Robin--Neumann: up to $3.1\times10^{-4}\,\mathrm{rad}$ and $5.2\times10^{-4}$), but for the wall and flow-rate amplitudes they exceed it (up to $4\times10^{-5}$ and $6\times10^{-5}$), so that in these two quantities the quasi-monolithic solution is offset from both partitioned ones.
+With all amplitudes reduced tenfold the differences from Robin--Neumann on factors 2 and 4 fall to at most $6\times10^{-5}\,\mathrm{rad}$ in the wall phase, $4\times10^{-5}$ in the flow-rate amplitude and $9\times10^{-5}$ in the attenuation, and to $-1.0$ to $-1.3\times10^{-4}$ in the wall amplitude.
+A large part of the difference at full amplitude is thus nonlinear in the amplitude, as an effect of the moving mesh would be; the offset of the wall amplitude that remains was not traced to one of the items of Table~\ref{tab:discretisation_differences}.
+The velocity profiles at mid-length differ by $1.4$--$1.7\times10^{-4}$ of the peak velocity on every mesh and time step, against $0.2$--$0.9\times10^{-4}$ between the two partitioned solutions, and by $0.3$--$0.4\times10^{-4}$ on factors 2 to 8 at the reduced amplitude, where the error of the quasi-monolithic profile converges at close to second order (Appendix~\ref{app:womersley_profile}).

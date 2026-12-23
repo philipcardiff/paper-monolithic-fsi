@@ -177,7 +177,7 @@ The IQN-ILS runs are repeated with a zero normal pressure gradient on the interf
 	\end{tabular}
 \end{table}
 
-On the factor-2 mesh the quasi-monolithic coupling needs two Newton iterations per step at 50 and 100 steps per period at every added-mass level, and 2.0--2.6 on average, at most three, at 25 steps per period; at the strong level it needs 25--30 Krylov iterations per Newton iteration (Table~\ref{tab:ring_cost}).
+On the factor-2 mesh the quasi-monolithic coupling needs about two Newton iterations per step on average, and at most three, at 50 and 100 steps per period at every added-mass level, and 2.0--2.6 on average, at most three, at 25 steps per period; at the strong level it needs 25--30 Krylov iterations per Newton iteration (Table~\ref{tab:ring_cost}).
 IQN-ILS needs about three coupling iterations per step at the strong level, close to the number at which the two couplings cost the same (Section~\ref{sec:accuracy_cost_discussion}).
 % TIMING PENDING (January, bceb6df05): "a step costs 0.6--0.7 times as much as an IQN-ILS step at every time step".
 Robin--Neumann reaches the same accuracy but needs 10--21 coupling iterations per step, and is the most expensive of the three.

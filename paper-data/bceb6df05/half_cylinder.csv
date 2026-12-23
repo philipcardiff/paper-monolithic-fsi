@@ -1,0 +1,67 @@
+study,coupling,pressure_condition,tolerance,case,test,launch,completed,t_reached,ux_A,uy_A,newton_mean,newton_max,newton_total,krylov_total,krylov_per_newton,krylov_max,ux_change,interface_change,iterations_mean,iterations_max,iterations_total,steps,steps_passing_one_measure,spread_last_0p5s
+time,qm,normal momentum,1e-8,dt0.25,per block,campaign,True,1,0.05872280594,-0.008935186135,3,3,12,685,57.08333333,72,,,,,,,,
+time,qm,normal momentum,1e-8,dt0.125,per block,campaign,True,1,0.05937124657,-0.008824083916,3,3,24,1286,53.58333333,68,0.0006484406308,0.008860270217,,,,,,
+time,qm,normal momentum,1e-8,dt0.0625,per block,campaign,True,1,0.05952571535,-0.008803474396,3,3,48,2416,50.33333333,83,0.0001544687744,0.00069630045,,,,,,
+time,qm,normal momentum,1e-8,dt0.03125,per block,campaign,True,1,0.05954176396,-0.008813105716,3,3,96,4439,46.23958333,63,1.60486116e-05,0.0001168214555,,,,,,
+time,qm,normal momentum,1e-8,dt0.015625,per block,campaign,True,1,0.05954790001,-0.00881572346,2.171875,3,139,5397,38.82733813,58,6.1360487e-06,1.720817197e-05,,,,,,
+time,iqn,full,1e-6,dt0.25,smaller measure,campaign,True,1,0.05852830723,-0.008762143265,,,,,,,,,11,12,44,4,1,
+time,iqn,full,1e-6,dt0.25,smaller measure,+1e-11,True,1,0.05852830723,-0.008762143265,,,,,,,,,11,12,44,4,1,
+time,iqn,full,1e-6,dt0.25,strict,campaign,True,1,0.05854023332,-0.008765223808,,,,,,,,,11.5,12,46,4,0,
+time,iqn,full,1e-6,dt0.125,smaller measure,campaign,True,1,0.0590036481,-0.008683390731,,,,,,,0.0004753408713,0.001798744127,14.25,25,114,8,0,
+time,iqn,full,1e-6,dt0.125,smaller measure,+1e-11,True,1,0.0590036481,-0.008683390731,,,,,,,,,14.25,25,114,8,0,
+time,iqn,full,1e-6,dt0.125,strict,campaign,True,1,0.0590036481,-0.008683390731,,,,,,,,,14.25,25,114,8,0,
+time,iqn,full,1e-6,dt0.0625,smaller measure,campaign,True,1,0.05911014209,-0.008660644206,,,,,,,0.0001064939874,0.0004045444703,13.8125,16,221,16,9,
+time,iqn,full,1e-6,dt0.0625,smaller measure,+1e-11,True,1,0.05911014209,-0.008660644206,,,,,,,,,13.8125,16,221,16,9,
+time,iqn,full,1e-6,dt0.0625,strict,campaign,True,1,0.05910758455,-0.008659487234,,,,,,,,,14.625,16,234,16,0,
+time,iqn,full,1e-6,dt0.03125,smaller measure,campaign,True,1,0.05912742473,-0.008670849382,,,,,,,1.72826364e-05,8.045598699e-05,14.5,15,464,32,25,
+time,iqn,full,1e-6,dt0.03125,smaller measure,+1e-11,True,1,0.05912742473,-0.008670849382,,,,,,,,,14.5,15,464,32,25,
+time,iqn,full,1e-6,dt0.03125,strict,campaign,True,1,0.0591240115,-0.008670052272,,,,,,,,,15.5625,17,498,32,0,
+time,iqn,full,1e-6,dt0.015625,smaller measure,campaign,True,1,0.05912406265,-0.00867008833,,,,,,,3.36208e-06,2.089087686e-05,12.484375,14,799,64,54,
+time,iqn,full,1e-6,dt0.015625,smaller measure,+1e-11,True,1,0.05912406265,-0.00867008833,,,,,,,,,12.484375,14,799,64,54,
+time,iqn,full,1e-6,dt0.015625,strict,campaign,True,1,0.05912981767,-0.008671455437,,,,,,,,,14.328125,15,917,64,0,
+time,iqn,full,1e-8,dt0.0625,smaller measure,campaign,False,0.0625,9.302865025e-05,-5.917403801e-05,,,,,,,,,109,200,218,2,0,
+time,iqn,full,1e-8,dt0.0625,smaller measure,+1e-11,False,0.0625,9.302865025e-05,-5.917403801e-05,,,,,,,,,109,200,218,2,0,
+time,iqn,zero gradient,1e-6,dt0.25,smaller measure,campaign,True,1,0.05903258704,-0.008785360443,,,,,,,,,11,13,44,4,2,
+time,iqn,zero gradient,1e-6,dt0.25,smaller measure,+1e-11,True,1,0.05903258704,-0.008785360443,,,,,,,,,11,13,44,4,2,
+time,iqn,zero gradient,1e-6,dt0.25,strict,campaign,True,1,0.05901935585,-0.008781940528,,,,,,,,,11.75,13,47,4,0,
+time,iqn,zero gradient,1e-6,dt0.125,smaller measure,campaign,True,1,0.05950351353,-0.008703126303,,,,,,,0.0004709264911,0.001778783219,14.375,23,115,8,1,
+time,iqn,zero gradient,1e-6,dt0.125,smaller measure,+1e-11,True,1,0.05950351353,-0.008703126303,,,,,,,,,14.375,23,115,8,1,
+time,iqn,zero gradient,1e-6,dt0.125,strict,campaign,True,1,0.05950351335,-0.008703126317,,,,,,,,,14.625,23,117,8,0,
+time,iqn,zero gradient,1e-6,dt0.0625,smaller measure,campaign,True,1,0.05961061617,-0.00867997604,,,,,,,0.0001071026457,0.000406063003,13.9375,16,223,16,10,
+time,iqn,zero gradient,1e-6,dt0.0625,smaller measure,+1e-11,True,1,0.05961061617,-0.00867997604,,,,,,,,,13.9375,16,223,16,10,
+time,iqn,zero gradient,1e-6,dt0.0625,strict,campaign,True,1,0.05960822838,-0.008679110762,,,,,,,,,15,16,240,16,0,
+time,iqn,zero gradient,1e-6,dt0.03125,smaller measure,campaign,True,1,0.05963374339,-0.008690777524,,,,,,,2.31272207e-05,0.0001018107811,14.46875,15,463,32,23,
+time,iqn,zero gradient,1e-6,dt0.03125,smaller measure,+1e-11,True,1,0.05963374339,-0.008690777524,,,,,,,,,14.46875,15,463,32,23,
+time,iqn,zero gradient,1e-6,dt0.03125,strict,campaign,True,1,0.05962580289,-0.008689042539,,,,,,,,,15.1875,16,486,32,0,
+time,iqn,zero gradient,1e-6,dt0.015625,smaller measure,campaign,True,1,0.05963296171,-0.008690378075,,,,,,,7.816824e-07,1.632703338e-05,12.15625,15,778,64,55,
+time,iqn,zero gradient,1e-6,dt0.015625,smaller measure,+1e-11,True,1,0.05963296171,-0.008690378075,,,,,,,,,12.15625,15,778,64,55,
+time,iqn,zero gradient,1e-6,dt0.015625,strict,campaign,True,1,0.05963380709,-0.008690572742,,,,,,,,,13.953125,15,893,64,0,
+time,iqn,zero gradient,1e-7,dt0.0625,smaller measure,campaign,True,1,0.05961199905,-0.008680460581,,,,,,,,,15.8125,17,253,16,11,
+time,iqn,zero gradient,1e-7,dt0.0625,smaller measure,+1e-11,True,1,0.05961199905,-0.008680460581,,,,,,,,,15.8125,17,253,16,11,
+time,iqn,zero gradient,1e-7,dt0.03125,smaller measure,campaign,True,1,0.05962493015,-0.008688735661,,,,,,,1.29311045e-05,6.414443773e-05,15.96875,17,511,32,24,
+time,iqn,zero gradient,1e-7,dt0.03125,smaller measure,+1e-11,True,1,0.05962493015,-0.008688735661,,,,,,,,,15.96875,17,511,32,24,
+time,iqn,zero gradient,1e-7,dt0.03125,strict,campaign,True,1,0.0596239819,-0.008688886743,,,,,,,,,17.65625,20,565,32,0,
+time,iqn,zero gradient,1e-7,dt0.015625,smaller measure,campaign,True,1,0.05962970874,-0.008689518992,,,,,,,4.7785852e-06,1.987731561e-05,14.21875,18,910,64,55,
+time,iqn,zero gradient,1e-7,dt0.015625,smaller measure,+1e-11,True,1,0.05962970874,-0.008689518992,,,,,,,,,14.21875,18,910,64,55,
+time,iqn,zero gradient,1e-7,dt0.015625,strict,campaign,True,1,0.05963828213,-0.0086916042,,,,,,,,,16.234375,18,1039,64,0,
+mesh,qm,normal momentum,1e-6,f1,per block,campaign,True,3,0.1349575452,-0.0141487368,2.666666667,3,800,23014,28.7675,41,,,,,,,,0.0002685254607
+mesh,qm,normal momentum,1e-6,f2,per block,campaign,True,3,0.1387950147,-0.01404918873,2.75,3,825,36367,44.08121212,64,,,,,,,,0.0002861286776
+mesh,qm,normal momentum,1e-6,f4,per block,campaign,True,3,0.1398554005,-0.01400454041,2.905,4,1743,136773,78.46987952,125,,,,,,,,0.0002481037763
+mesh,iqn,full,1e-6,f1,smaller measure,campaign,True,3,0.1338027632,-0.01319138918,,,,,,,,,9.1,14,2730,300,283,0.0002695626468
+mesh,iqn,full,1e-6,f1,smaller measure,+1e-11,True,3,0.1338027632,-0.01319138918,,,,,,,,,9.1,14,2730,300,283,0.0002695626468
+mesh,iqn,full,1e-6,f1,strict,campaign,False,2.08,0.1338277802,-0.01308679426,,,,,,,,,14.86602871,200,3107,209,0,
+mesh,iqn,full,1e-6,f2,smaller measure,campaign,True,3,0.1383528655,-0.01363023232,,,,,,,,,10.23666667,16,3071,300,279,0.0002812205216
+mesh,iqn,full,1e-6,f2,smaller measure,+1e-11,True,3,0.1383528655,-0.01363023232,,,,,,,,,10.23666667,16,3071,300,279,0.0002812205216
+mesh,iqn,full,1e-6,f2,strict,campaign,False,2.3,0.1382802478,-0.01368283737,,,,,,,,,17.82683983,200,4118,231,0,
+mesh,iqn,full,1e-6,f4,smaller measure,campaign,True,3,0.1396507594,-0.0138396521,,,,,,,,,12.53333333,34,7520,600,559,0.0002519972763
+mesh,iqn,full,1e-6,f4,smaller measure,+1e-11,True,3,0.1396506187,-0.0138390187,,,,,,,,,12.52166667,34,7513,600,559,0.0002437567575
+mesh,iqn,full,1e-6,f4,strict,campaign,False,1.185,0.08083724454,-0.01074356463,,,,,,,,,18.97058824,20,4515,238,0,
+mesh,iqn,zero gradient,1e-6,f1,smaller measure,campaign,True,3,0.1356047205,-0.01334766398,,,,,,,,,9.083333333,14,2725,300,278,0.0002713887605
+mesh,iqn,zero gradient,1e-6,f1,smaller measure,+1e-11,True,3,0.1356047205,-0.01334766398,,,,,,,,,9.083333333,14,2725,300,278,0.0002713887605
+mesh,iqn,zero gradient,1e-6,f1,strict,campaign,False,2.09,0.13563586,-0.01322796325,,,,,,,,,14.53809524,200,3053,210,0,
+mesh,iqn,zero gradient,1e-6,f2,smaller measure,campaign,True,3,0.1391205517,-0.01371892269,,,,,,,,,10.25,16,3075,300,286,0.0002817747882
+mesh,iqn,zero gradient,1e-6,f2,smaller measure,+1e-11,True,3,0.1391205517,-0.01371892269,,,,,,,,,10.25,16,3075,300,286,0.0002817747882
+mesh,iqn,zero gradient,1e-6,f2,strict,campaign,False,2.43,0.1391336388,-0.01366086089,,,,,,,,,16.87295082,200,4117,244,0,
+mesh,iqn,zero gradient,1e-6,f4,smaller measure,campaign,True,3,0.1399954814,-0.01388578613,,,,,,,,,12.19166667,18,7315,600,561,0.0002486330748
+mesh,iqn,zero gradient,1e-6,f4,smaller measure,+1e-11,True,3,0.1399961835,-0.01388589956,,,,,,,,,12.19,18,7314,600,561,0.0002525137266
+mesh,iqn,zero gradient,1e-6,f4,strict,campaign,False,1.76,0.1301134059,-0.01405833546,,,,,,,,,21.28895184,200,7515,353,0,

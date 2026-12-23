@@ -5,5 +5,5 @@
 - Quasi-monolithic Jacobian-free Newton-Krylov FSI with cell-centred finite volumes
 - Fluid-solid field-split preconditioner built from compact FV linearisations
 - Second-order added-mass effect needs a momentum-based interface pressure gradient
-- Two to four Newton iterations per step where partitioned coupling fails
+- About four Newton iterations per step where partitioned coupling fails
 - Open-source solver and cases in solids4foam, verified against exact solutions

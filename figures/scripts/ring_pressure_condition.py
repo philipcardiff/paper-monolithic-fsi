@@ -2,8 +2,7 @@
 (a) wet/dry frequency-ratio error and (b) amplitude loss per period against
 mesh factor at 100 steps per period, moderate and strong levels, normal-momentum
 gradient against zero gradient, with the dry ring in (b).
-Data: paper-data/ring_pressure_condition.csv (evidence/m-runs-a-rfix, qois.csv,
-runs 1a and 1b, solids4foam 1252bd2e5)."""
+Data: paper-data/bceb6df05/ring_studies.csv."""
 import csv
 from pathlib import Path
 import matplotlib
@@ -11,24 +10,26 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 root = Path(__file__).resolve().parents[2]
-rows = list(csv.DictReader(open(root / "paper-data/ring_pressure_condition.csv")))
+rows = [r for r in csv.DictReader(open(root / "paper-data/bceb6df05/ring_studies.csv"))
+        if r["steps_per_period"] == "100" and not r["solid_interface"]
+        and (r["study"] in ("dry", "zero-gradient QM") or r["study"] == "accuracy" and r["coupling"] == "monolithic")]
 plt.rcParams.update({"font.size": 8, "font.family": "serif"})
-fig, ax = plt.subplots(1, 2, figsize=(5.90, 2.95), constrained_layout=True)
+fig, ax = plt.subplots(1, 2, figsize=(5.90, 3.2), constrained_layout=True)
 colour = {"moderate": "tab:blue", "strong": "tab:red"}
-style = {"normalMomentum": dict(marker="o", ls="-", label="normal momentum"),
-         "zeroGradient": dict(marker="s", ls="--", mfc="white", label="zero gradient")}
+style = {"normal momentum": dict(marker="o", ls="-", label="normal momentum"),
+         "zero gradient": dict(marker="s", ls="--", mfc="white", label="zero gradient")}
 
 
 def series(level, bc, col):
     rs = sorted((int(r["factor"]), float(r[col]) * 100) for r in rows
-                if r["level"] == level and r["pressure_bc"] == bc)
+                if (r["level"] or r["kind"]) == level and r["pressure_condition"] == bc)
     return [f for f, _ in rs], [v for _, v in rs]
 
 
 for lvl, c in colour.items():
     for bc, kw in style.items():
         kw = dict(kw, label=f"{kw['label']}, {lvl}")
-        f, e = series(lvl, bc, "ratio_rel_error")
+        f, e = series(lvl, bc, "ratio_error")
         ax[0].loglog(f, [abs(x) for x in e], color=c, ms=4, lw=1, **kw)
         f, l = series(lvl, bc, "loss_per_period")
         # A negative loss (amplitude growth) is drawn by its magnitude with an open marker
@@ -45,6 +46,5 @@ ax[0].set(xlabel="mesh refinement factor", ylabel="|ratio error| (%)", title="(a
 ax[1].set(xlabel="mesh refinement factor", ylabel="|amplitude loss per period| (%)", title="(b)")
 for a in ax:
     a.set_xticks([1, 2, 4]); a.set_xticklabels(["1", "2", "4"]); a.minorticks_off()
-ax[0].legend(fontsize=8, frameon=False, loc="lower left")
-ax[1].legend(fontsize=8, frameon=False, loc="center")
+fig.legend(*ax[1].get_legend_handles_labels(), fontsize=8, frameon=False, loc="outside lower center", ncol=3)
 fig.savefig(root / "figures/ringAddedMass-pressure-condition.pdf")

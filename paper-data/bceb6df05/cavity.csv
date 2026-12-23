@@ -1,0 +1,16 @@
+coupling,pressure_condition,level,completed,t_reached,uy_A,Fy,t_steady,newton_mean,newton_max,newton_total,krylov_total,krylov_per_newton,krylov_max,iterations_mean,iterations_max
+qm,normal momentum,1,True,300,-0.2035837873,-5.122004939,166,1.96,4,1176,38078,32.3792517,48,,
+qm,normal momentum,2,True,300,-0.2313041052,-5.234356175,167.5,2.058333333,4,1235,54212,43.89635628,63,,
+qm,normal momentum,3,True,300,-0.2384018246,-5.256422872,167.5,1.746666667,4,1048,75092,71.65267176,88,,
+qm,normal momentum,4,True,300,-0.240134361,-5.260436266,167.5,1.715,3,1029,168110,163.372206,235,,
+"qm, skewness-corrected flux",normal momentum,1,True,300,-0.2036077218,-5.122719866,166,1.961666667,4,1177,37796,32.11214953,48,,
+"qm, skewness-corrected flux",normal momentum,2,True,300,-0.2310453227,-5.226563253,167.5,2.07,4,1242,54887,44.19243156,62,,
+"qm, skewness-corrected flux",normal momentum,3,True,300,-0.2381999946,-5.250356845,167.5,1.745,4,1047,74774,71.417383,89,,
+aitken,full,1,True,200,-0.204593357,-5.153215471,154,,,,,,,4.7575,10
+aitken,full,2,True,200,-0.2314651963,-5.239171824,155.5,,,,,,,5.00125,15
+aitken,full,3,True,200,-0.238410444,-5.256670123,172.125,,,,,,,4.826875,14
+aitken,full,4,False,55.625,,,,,,,,,,5.35505618,40
+aitken,zero gradient,1,True,200,-0.2046165705,-5.154168024,154,,,,,,,4.94,12
+aitken,zero gradient,2,True,200,-0.2314593825,-5.239177058,155.5,,,,,,,5.07375,14
+aitken,zero gradient,3,True,200,-0.2384071101,-5.256663318,172.125,,,,,,,4.79,17
+aitken,zero gradient,4,False,76.5,,,,,,,,,,5.873366013,40

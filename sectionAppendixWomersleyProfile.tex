@@ -2,16 +2,14 @@
 \section{Velocity profile of the pulsatile tube}\label{app:womersley_profile}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-This appendix gives the evidence for the attribution of the velocity-profile difference between the couplings on the pulsatile tube (Section~\ref{sec:womersley_consistency}).
-The linearised solution does not fix whether it applies at the undeformed or at the current position of a point, and near the wall the two differ by $O(\eta\,\partial u/\partial r)$. The fluid mesh is displaced by $\mathbf{D}(t)-\mathbf{D}(0)$, so the near-wall cell centres keep a static offset $-\eta(0)\approx-2.3\times10^{-4}R$ at mid-length, set by the exact initial state; this changes the exact first harmonic there by $7$--$9\times10^{-4}$ of the peak velocity.
-The pseudo-solid mesh motion of the quasi-monolithic runs carries the near-wall solution with the current cell centres, whereas the Laplacian mesh motion of the partitioned runs leaves it at the undeformed centres, at which the errors are evaluated.
-A fluid-only run with the exact wall motion prescribed reproduces the difference when only the mesh motion is changed. Stiffening the wall a thousandfold leaves the difference unchanged ($6.8$ against $7.0\times10^{-4}$), consistent with an offset that does not depend on the wall stiffness.
-% Reduced-amplitude series: QM Mx 5411305 (a421f063d), RN rerun 17 Nov 2026 on 9e6d1bfb2 (prerun671 runs/wom01,
-% runs/womm8 for the full-amplitude factor-8 check), solids4foam#650; rows in
-% paper-data/womersley_0p1x_rows.csv,
-% run dirs Mx qm-a421/runs/wom-01/runs/s01-{qm,rn}-m{f}-n{n}. RN m8 n200 diverges in its
-% first step, as at full amplitude (#646). Full-amplitude QM factor-8 profile error 7.7e-4.
-With all amplitudes reduced tenfold (every exact amplitude scales by exactly $0.1$, while the wavenumber and the Womersley number are unchanged), the ambiguity falls to $8\times10^{-5}$ and the two couplings give the same velocity profile.
-Its error, the largest over the radius relative to the scaled exact peak, differs between them by $0.1$--$2.2\%$ of its value on factors 1, 2 and 4 at 200 steps per period and on 50 to 400 steps per period on the factor-2 mesh, and by $4.3\%$ on the factor-8 mesh at 400 steps per period ($2.55$ against $2.66\times10^{-4}$).
-The quasi-monolithic error converges at observed orders $1.84$, $2.01$ and $1.77$ between successive meshes, to $3.7\times10^{-4}$ on the factor-8 mesh, where at full amplitude it stops at $7.7\times10^{-4}$; the factor-8 Robin--Neumann run at 200 steps per period diverges in its first step, as it does at full amplitude.
-At this amplitude the couplings agree in the other quantities on the factor-8 mesh to $1\times10^{-4}$ or better (phases in rad), except the wall displacement amplitude ($1.3\times10^{-4}$, the size of the partitioned spread of Section~\ref{sec:womersley_consistency}).
+This appendix gives the error of the velocity profile of the pulsatile tube at mid-length, and the difference between the couplings in it (Sections~\ref{sec:womersley_m} and~\ref{sec:womersley_consistency}).
+The linearised solution does not fix whether it applies at the undeformed or at the current position of a point, and near the wall the two differ by $O(\eta\,\partial u/\partial r)$. The wall displacement at mid-length in the exact initial state is $\eta(0)\approx2.3\times10^{-4}R$; a shift of the near-wall cell centres by this amount changes the exact first harmonic there by $6$--$9\times10^{-4}$ of the peak velocity.
+At full amplitude the profile error against the linearised solution is therefore not meaningful below this level, and the error of Table~\ref{tab:womersley_m} is measured with all amplitudes reduced tenfold (every exact amplitude scales by exactly $0.1$, while the wavenumber and the Womersley number are unchanged), for which the ambiguity falls to below $10^{-4}$.
+% Data: paper-data/bceb6df05/womersley.csv and womersley_profiles.csv. The factor-8 mesh was run at 400 steps per period only.
+The error is the largest over the radius, relative to the scaled exact peak.
+With the quasi-monolithic coupling at 200 steps per period it is $1.80\times10^{-2}$, $5.04\times10^{-3}$ and $1.27\times10^{-3}$ on factors 1, 2 and 4, observed orders of $1.84$ and $1.98$, and on the factor-8 mesh at 400 steps per period it is $2.68\times10^{-4}$, 4.8 times smaller than on factor 4, so that no limit is reached.
+The Robin--Neumann error differs from it by at most $0.4\%$ of its value on factors 1, 2 and 4 at 200 steps per period and on 50 to 400 steps per period on the factor-2 mesh, and by $0.5\%$ on the factor-8 mesh ($2.67\times10^{-4}$).
+
+The two profiles themselves, compared cell by cell, differ at full amplitude by $1.4$--$1.7\times10^{-4}$ of the peak velocity on every mesh and time step; on factors 2 and 4 the largest difference lies in the core of the tube, at $r/R \approx 0.7$, and the difference in the cell next to the wall is at most $0.7\times10^{-4}$.
+With the wall stiffened a thousandfold the difference is $0.7\times10^{-4}$ (factor 2, 200 steps per period), and with all amplitudes reduced tenfold $0.3$--$0.4\times10^{-4}$ of the scaled peak on factors 2 to 8 ($1.2\times10^{-4}$ on factor 1).
+At the reduced amplitude the couplings agree in the other quantities on the factor-8 mesh to $3\times10^{-5}$ or better (phases in rad), except the wall displacement amplitude ($1.3\times10^{-4}$).

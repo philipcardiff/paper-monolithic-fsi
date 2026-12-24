@@ -1,5 +1,5 @@
-run,status,t_reached,trough,trough_error,newton_mean,newton_max,newton_total,krylov_total,krylov_per_newton,krylov_max
-b2-coll-L4-320x8-dt0.00625-rho1,pass,0.75,-0.2138821511,-0.009810008529,3.875,4,465,132109,284.1053763,584
-nopred-coll-dt0.00625-rho1,pass,0.75,-0.2148773701,-0.005202537339,3.991666667,4,479,130692,272.8434238,700
-nopred-coll-dt0.025-rho0,mesh,0.3,,,4.181818182,5,46,18826,409.2608696,751
-nopred-coll-dt0.025-rho1,mesh,0.3,,,4.090909091,5,45,18397,408.8222222,744
+run,status,t_reached,trough,trough_error,trough_error_same_dt,newton_mean,newton_max,newton_total,krylov_total,krylov_per_newton,krylov_max
+b2-coll-L4-320x8-dt0.00625-rho1,pass,0.75,-0.2138821511,-0.01171313281,-0.01048525267,3.875,4,465,132109,284.1053763,584
+nopred-coll-dt0.00625-rho1,pass,0.75,-0.2148773701,-0.007114517078,-0.005880923475,3.991666667,4,479,130692,272.8434238,700
+nopred-coll-dt0.025-rho0,mesh,0.3,,,,4.181818182,5,46,18826,409.2608696,751
+nopred-coll-dt0.025-rho1,mesh,0.3,,,,4.090909091,5,45,18397,408.8222222,744

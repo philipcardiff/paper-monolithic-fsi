@@ -39,6 +39,31 @@ COUPLED = re.compile(r"^Solving the monolithic momentum-continuity system.*?Nonl
 LINEAR = re.compile(r"Linear solve (?:converged|did not converge|diverged) due to \w+ iterations (\d+)")
 
 
+TIME = re.compile(r"^Time = ([0-9.e+-]+)(?:, iteration: (\d+))?\s*$")
+
+
+def residuals(d):
+    """every solver and coupling residual line of the log, with its time and coupling iteration"""
+    out = []; t = it = None; sol = ""
+    for l in open(d / "log.solids4Foam", errors="replace"):
+        m = TIME.match(l)
+        if m: t, it = m.groups(); continue
+        if l.startswith("Solving the m"): sol = "coupled" if "monolithic" in l else "D"; continue
+        if "SNES Function norm" in l or ("esidual" in l and "=" in l) or l.startswith("FSI "):
+            out.append((t, it, sol, l.strip()))
+    return out
+
+
+def differing(launches):
+    """the launches whose residual history differs from those of all launches before them"""
+    seen = []
+    for name, d in launches:
+        if d.is_dir() and (d / "log.solids4Foam").exists():
+            r = residuals(d)
+            if all(r != s for s in seen):
+                seen.append(r); yield name, d
+
+
 def newton_krylov(d):
     """Newton iterations per step and Krylov iterations per Newton iteration of the coupled solve"""
     n, k = [], []
@@ -76,6 +101,9 @@ for lv in ("weak", "moderate", "strong", "extended"):
                      frequency_error=r.get("omega_error"), loss_per_period=r.get("loss_per_period"))
             if c == "qm":
                 q.update(newton_krylov(d))
+            g = [result(p) for _, p in differing([("campaign", d), ("+1e-11", RUNS / "repeats-rn/r+" / d.name), ("-1e-11", RUNS / "repeats-rn/r-" / d.name)])] if c == "rn" else [r]
+            q.update(launches=len(g), completed=sum(x["status"] == "pass" for x in g))
+            assert len({(x["status"], x["t_reached"], x["iters_mean"]) for x in g}) == 1, d.name
             rows.append(q)
 write("ring_map.csv", rows)
 
@@ -149,32 +177,55 @@ for d in sorted(R0.glob("f8-wet_*_monolithic_*")):
     elif d.name.endswith(("_tight", "_defR")):
         add("Newton tolerance", R0, d.name, "normal momentum", "tight" if d.name.endswith("tight") else "default", **k)
 write("ring_studies.csv", rows)
+rows = []
+for lv in ("weak", "moderate", "strong"):
+    for f, n in ((1, 100), (2, 25), (2, 50), (2, 100), (4, 100)):
+        name = f"f8-wet_{lv}_iqnils_standard_m{f}_n{n}_p4"
+        for launch, d in differing([("campaign", RF / name), ("+1e-11", RUNS / "repeats-rn/ring+" / name), ("-1e-11", RUNS / "repeats-rn/ring-" / name)]):
+            r = ring_run(d.parent, name, kind="wet", level=lv, coupling="iqnils", factor=f, steps=n)
+            rows.append(dict(level=lv, factor=f, steps_per_period=n, coupling="iqnils", pressure_condition="full", launch=launch, completed=r["completed"],
+                             iterations_mean=r["mean_iterations"], iterations_max=r["max_iterations"], loss_per_period=r["loss_per_period"],
+                             ratio_error=r["omega"] / dry[f, n, ""]["omega"] / REF["levels"][lv]["ratio"] - 1))
+write("ring_launches.csv", rows)
 
 # ---------------------------------------------------------------- collapsible channel: launches and classes
-TIME = re.compile(r"^Time = ([0-9.e+-]+)(?:, iteration: (\d+))?\s*$")
 WRONG = 0.2  # largest accepted deviation from the quasi-monolithic history, relative to its largest displacement
 
 
-def residuals(d):
-    out = []; t = it = None; sol = ""
-    for l in open(d / "log.solids4Foam", errors="replace"):
-        m = TIME.match(l)
-        if m: t, it = m.groups(); continue
-        if l.startswith("Solving the m"): sol = "coupled" if "monolithic" in l else "D"; continue
-        if "SNES Function norm" in l or ("esidual" in l and "=" in l) or l.startswith("FSI "):
-            out.append((t, it, sol, l.strip()))
+# oomph-lib references: first trough of the wall midpoint, found as in the runs (parabola through the lowest point)
+coll = driver("collapsibleChannel", "collapsible_channel_verification")
+REFDIR = TUT / "collapsibleChannel/verification/reference"
+
+
+def reference(name):
+    f = REFDIR / f"collapsibleChannel_oomph_{name}.csv"
+    h = [(float(r["time"]), float(r["wallMid"])) for r in csv.DictReader(l for l in open(f) if not l.startswith("#"))]
+    t, v = coll.trough(h, (0.2, 0.8))
+    return dict(reference=name, file=str(f.relative_to(S4F)), trough_time=t, trough=v), h
+
+
+REFS, HIST = {}, {}
+for k, name in ((None, "reference"), (0.0, "massless_reference"), (0.025, "dt40"), (0.0125, "dt80"), (0.00625, "dt160"), (0.003125, "dt320")):
+    REFS[k], HIST[k] = reference(name)
+a, b = dict(HIST[None]), dict(HIST[0.0])
+REFS[0.0]["largest_shift_from_reference_to_1p5s"] = max(abs(a[t] - b[t]) for t in a if t in b and t <= 1.5) / max(map(abs, a.values()))
+write("collapsible_reference.csv", REFS.values())
+
+
+def errors(r, dt, rho):
+    """error of the first trough against the converged reference of this density ratio and against oomph-lib at the same step"""
+    v = r.get("trough_value")
+    if not v or rho not in (0, 1): return {}
+    out = dict(trough_error=v / REFS[None if rho else 0.0]["trough"] - 1)
+    if rho: out.update(trough_error_same_dt=v / REFS[dt]["trough"] - 1)
     return out
 
 
 def launches(i):
-    seen = []
-    for name, d in (("campaign", RUNS / i), ("+1e-11", RUNS / "repeats-v2/bceb-r3" / i), ("-1e-11", RUNS / "repeats-v2/bceb-r4" / i),
+    yield from differing((("campaign", RUNS / i), ("+1e-11", RUNS / "repeats-v2/bceb-r3" / i), ("-1e-11", RUNS / "repeats-v2/bceb-r4" / i),
                     ("environment 64", RUNS / "repeats/r2" / i), ("environment 200", RUNS / "repeats/r3" / i),
-                    ("rerun", RERUNS / "repro-ho-bceb" / i), ("rerun", RERUNS / "repro2-bceb" / i), ("rerun", RERUNS / "repro3-bceb" / i)):
-        if (d / "wp3_result.json").exists():
-            r = residuals(d)
-            if all(r != s for s in seen):
-                seen.append(r); yield name, d
+                    ("rerun", RERUNS / "repro-ho-bceb" / i), ("rerun", RERUNS / "repro2-bceb" / i), ("rerun", RERUNS / "repro3-bceb" / i),
+                    ("+1e-11", RUNS / "repeats-rn/r+" / i), ("-1e-11", RUNS / "repeats-rn/r-" / i)))
 
 
 COND = {"qm": "normal momentum", "rn": "Robin", "aitken": "full", "iqn": "full", "iqn-acc": "acceleration only"}
@@ -190,9 +241,8 @@ for d in sorted(RUNS.glob("f8-coll-*")) + sorted(RUNS.glob("f8-ho-coll-*")):
     g = []
     for name, p in launches(d.name):
         r = result(p); q = dict(key, launch=name, status=r["status"], t_reached=r["t_reached"], iterations_mean=r["iters_mean"],
-                                iterations_max=r["iters_max"], trough=r.get("trough_value"), trough_error=r.get("trough_error"),
-                                trough_error_same_dt=(r["trough_value"] / r["trough_reference_same_dt"] - 1)
-                                if r.get("trough_value") and r.get("trough_reference_same_dt") else None)
+                                iterations_max=r["iters_max"], trough=r.get("trough_value"),
+                                **errors(r, key["dt"], key["density_ratio"]))
         if c == "qm":
             q.update(newton_krylov(p))
         elif r["status"] == "pass":
@@ -214,7 +264,7 @@ write("collapsible_launches.csv", L); write("collapsible_cells.csv", M)
 rows = []
 for d in [RUNS / "f8-b2-coll-L4-320x8-dt0.00625-rho1"] + sorted(p for p in RUNS.glob("f8-nopred-*") if p.is_dir()):
     r = result(d); rows.append(dict(run=d.name[3:], status=r["status"], t_reached=r["t_reached"], trough=r.get("trough_value"),
-                                    trough_error=r.get("trough_error"), **newton_krylov(d)))
+                                    **errors(r, float(re.search(r"dt([0-9.]+)", d.name).group(1)), float(re.search(r"rho([0-9.]+)", d.name).group(1))), **newton_krylov(d)))
 write("collapsible_checks.csv", rows)
 
 # ---------------------------------------------------------------- interface flux

@@ -73,10 +73,19 @@ s = [r for r in C if r["coupling"] in ("aitken", "iqn") and r["pressure_conditio
 print(f"  partitioned robust passes: largest trough spread {max(abs(F(r,'trough_max')/F(r,'trough_min')-1) for r in s):.1e}")
 for c in ("qm", "aitken", "iqn", "rn"):
     print(f"  trough error %, density ratio 1, {c}:", {r["dt"]: f"{100*F(r,'trough_error_min'):.3f}..{100*F(r,'trough_error_max'):.3f} ({r['completed']}/{r['launches']})" for r in C if r["study"] == "map" and r["coupling"] == c and r["density_ratio"] == "1" and r["pressure_condition"] != "acceleration only"})
+print("  trough error % at the same step, density ratio 1, QM:", {r["dt"]: f"{100*F(r,'trough_error_same_dt_min'):.3f}" for r in C if r["study"] == "map" and r["coupling"] == "qm" and r["density_ratio"] == "1"})
+for r in load("collapsible_checks.csv"): print(f"  {r['run']}: {r['status']} t {r['t_reached']} trough error {100*F(r,'trough_error'):.3f} %")
+for r in load("collapsible_reference.csv"): print(f"  oomph-lib {r['reference']}: trough {F(r,'trough'):.7f} at t = {F(r,'trough_time'):.4f}", f"largest shift from the density-ratio-1 reference {100*F(r,'largest_shift_from_reference_to_1p5s'):.3f} %" if r["largest_shift_from_reference_to_1p5s"] else "")
 print("  trough error %, massless, QM:", {r["dt"]: f"{100*F(r,'trough_error_min'):.3f}" for r in C if r["study"] == "map" and r["coupling"] == "qm" and r["density_ratio"] == "0"})
 for r in C:
     if r["study"] == "order study": print(f"  order {r['solid_order']} {r['wall_mesh']:8s} {r['coupling']:4s} {r['outcome']} {r['completed']}/{r['launches']} trough error {100*F(r,'trough_error_min'):.3f}..{100*F(r,'trough_error_max'):.3f} same dt {100*F(r,'trough_error_same_dt_min'):.3f}..{100*F(r,'trough_error_same_dt_max'):.3f} iterations {F(r,'iterations_mean_min'):.2f}..{F(r,'iterations_mean_max'):.2f} Krylov/Newton {F(r,'krylov_per_newton_min'):.0f}..{F(r,'krylov_per_newton_max'):.0f} {r['failures']}")
 v = sorted(((F(r, "deviation_from_qm"), r["study"], r["wall_mesh"], r["solid_order"], r["coupling"]) for r in L if r.get("deviation_from_qm")), reverse=True); print("  largest deviations from QM:", v[:5])
+
+print("== Ring launches (IQN-ILS, full condition)")
+g = {}
+for r in load("ring_launches.csv"): g.setdefault((r["level"], r["factor"], r["steps_per_period"]), []).append(r)
+print("  launches", {len(v) for v in g.values()}, "completed", all(r["completed"] == "True" for v in g.values() for r in v), "iterations equal", all(len({r["iterations_mean"] for r in v}) == 1 for v in g.values()),
+      "largest spread, ratio error %", max(100 * (max(F(r, "ratio_error") for r in v) - min(F(r, "ratio_error") for r in v)) for v in g.values()), "loss %", max(100 * (max(F(r, "loss_per_period") for r in v) - min(F(r, "loss_per_period") for r in v)) for v in g.values()))
 
 print("== Pulsatile tube")
 W = {(r["series"], r["coupling"], r["pressure_condition"], int(r["factor"]), int(r["steps_per_period"])): r for r in load("womersley.csv")}

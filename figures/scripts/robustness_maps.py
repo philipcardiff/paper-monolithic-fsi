@@ -32,7 +32,7 @@ def read_ring():
     for r in csv.DictReader(open(DATA / "ring_map.csv")):
         if r["pressure_condition"] != "zero gradient":
             out[r["coupling"], int(r["steps_per_period"]), r["level"]] = \
-                (1, int(r["status"] == "pass"), float(r["iterations_mean"]))
+                (int(r["launches"]), int(r["completed"]), float(r["iterations_mean"]))
     return out
 
 

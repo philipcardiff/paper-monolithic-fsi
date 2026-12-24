@@ -1,0 +1,7 @@
+reference,file,trough_time,trough,largest_shift_from_reference_to_1p5s
+reference,tutorials/fluidSolidInteraction/collapsibleChannel/verification/reference/collapsibleChannel_oomph_reference.csv,0.468807879,-0.2164170731,
+massless_reference,tutorials/fluidSolidInteraction/collapsibleChannel/verification/reference/collapsibleChannel_oomph_massless_reference.csv,0.4684089758,-0.2163680289,0.002766926173
+dt40,tutorials/fluidSolidInteraction/collapsibleChannel/verification/reference/collapsibleChannel_oomph_dt40.csv,0.4735854922,-0.2133917319,
+dt80,tutorials/fluidSolidInteraction/collapsibleChannel/verification/reference/collapsibleChannel_oomph_dt80.csv,0.4705591416,-0.2155995986,
+dt160,tutorials/fluidSolidInteraction/collapsibleChannel/verification/reference/collapsibleChannel_oomph_dt160.csv,0.4701731655,-0.216148523,
+dt320,tutorials/fluidSolidInteraction/collapsibleChannel/verification/reference/collapsibleChannel_oomph_dt320.csv,0.4694651735,-0.2163730895,
